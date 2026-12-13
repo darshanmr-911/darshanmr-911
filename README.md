@@ -1,28 +1,24 @@
-
+ 
 <!-- ============================================ -->
 <!--                  HEADER                      -->
 <!-- ============================================ -->
 
-<!-- Intro Header -->
 <p align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=32&pause=1500&color=00FF41&center=true&vCenter=true&width=1000&height=100&lines=Hi+There!+%F0%9F%91%8B;Welcome+to+my+Profile!+%F0%9F%8E%89;I'm+Darshan+M+R+%F0%9F%92%9A&repeat=true" alt="Typing Animation"/>
 </p>
 
-<!-- Terminal Introduction -->
 <div align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&duration=2500&pause=800&color=00FF41&background=0D1117&center=true&vCenter=true&multiline=true&repeat=false&width=650&height=230&lines=darshanmr-911%3A~%24+whoami;Darshan+M+R;darshanmr-911%3A~%24+cat+role.txt;AI%26ML+3rd+Year+Student;darshanmr-911%3A~%24+.%2Flearning+--now;Flutter+%26+Dart;darshanmr-911%3A~%24+echo+%22Thank+you+for+visiting!%22;Thank+you+for+visiting+my+profile!+%F0%9F%92%9A;darshanmr-911%3A~%24+_" alt="Terminal Typing Animation"/>
 </div>
 
 <br>
 
-<!-- Coding Animation -->
 <div align="center">
   <img src="https://media.tenor.com/GfSX-u7VGM4AAAAC/coding.gif" width="50%" alt="Coding Animation"/>
 </div>
 
 <br>
 
-<!-- Hacker Terminal Animation -->
 <div align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=18&duration=1800&pause=700&color=00FF41&center=true&vCenter=true&width=850&height=100&lines=%5B+SYSTEM+ONLINE+%5D;%24+initializing+developer+environment...;%24+loading+AI+%26+ML+modules...;%24+access+granted+%E2%9C%94;%24+keep+learning.+keep+building." alt="Hacker Terminal Animation"/>
 </div>
@@ -45,22 +41,13 @@
 
 ---
 
-<!-- ============================================ -->
-<!--                PROFILE VIEWS                 -->
-<!-- ============================================ -->
-
 ## 👀 Profile Views
 
 <div align="center">
-  <img src="https://komarev.com/ghpvc/?username=darshanmr-911&label=PROFILE%20VIEWS&color=00FF41&style=for-the-badge" alt="Profile Views👀"/>
+  <img src="https://komarev.com/ghpvc/?username=darshanmr-911&label=PROFILE%20VIEWS&color=00FF41&style=for-the-badge" alt="Profile Views"/>
 </div>
 
-
 ---
-
-<!-- ============================================ -->
-<!--          ANIMATED AI NEURAL NETWORK          -->
-<!-- ============================================ -->
 
 ## 🤖 AI Neural Network
 
@@ -70,9 +57,7 @@
 
   <br>
 
-  <img src="./assets/neural-network.svg"
-       width="100%"
-       alt="Animated Neural Network"/>
+  <img src="./assets/neural-network.svg" width="100%" alt="Animated Neural Network"/>
 
   <br>
 
@@ -82,15 +67,11 @@
 
 ---
 
-<!-- ============================================ -->
-<!--                  TECH STACK                  -->
-<!-- ============================================ -->
-
 ## 💻 Tech Stack
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=100&section=header&text=TECH%20STACK&fontSize=35&fontColor=00FF41&animation=fadeIn&fontAlignY=38" width="100%" alt="Tech Stack"/>
 
-### <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=2000&pause=1500&color=00FF41&width=300&height=35&lines=%24+ls+languages%2F;Languages" alt="Languages"/>
+### Languages
 
 ![C](https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white)
 ![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
@@ -101,19 +82,19 @@
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)
 
-### <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=2000&pause=1500&color=00FF41&width=300&height=35&lines=%24+ls+frameworks%2F;Frameworks" alt="Frameworks"/>
+### Frameworks
 
 ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
 ![Unity](https://img.shields.io/badge/Unity-000000?style=for-the-badge&logo=unity&logoColor=white)
 
-### <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=2000&pause=1500&color=00FF41&width=300&height=35&lines=%24+ls+databases%2F;Databases" alt="Databases"/>
+### Databases
 
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
 
-### <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=2000&pause=1500&color=00FF41&width=350&height=35&lines=%24+ls+cloud-devops%2F;Cloud+%26+DevOps" alt="Cloud & DevOps"/>
+### Cloud & DevOps
 
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-000000?style=for-the-badge&logo=render&logoColor=white)
@@ -121,7 +102,7 @@
 ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
 ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
 
-### <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=2000&pause=1500&color=00FF41&width=400&height=35&lines=%24+ls+ai-tools%2F;AI+Tools+%26+Assistants" alt="AI Tools"/>
+### AI Tools & Assistants
 
 ![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=claude&logoColor=white)
 ![GitHub Copilot](https://img.shields.io/badge/GitHub_Copilot-000000?style=for-the-badge&logo=githubcopilot&logoColor=white)
@@ -130,7 +111,7 @@
 ![Cursor](https://img.shields.io/badge/Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white)
 ![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)
 
-### <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=2000&pause=1500&color=00FF41&width=350&height=35&lines=%24+ls+systems%2F;Systems+%26+Tools" alt="Systems & Tools"/>
+### Systems & Tools
 
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
 ![Kali Linux](https://img.shields.io/badge/Kali_Linux-557C94?style=for-the-badge&logo=kalilinux&logoColor=white)
@@ -141,10 +122,6 @@
 
 ---
 
-<!-- ============================================ -->
-<!--               DEVELOPER STATUS               -->
-<!-- ============================================ -->
-
 ## ⚡ Developer Status
 
 <div align="center">
@@ -154,10 +131,6 @@
 </div>
 
 ---
-
-<!-- ============================================ -->
-<!--                GITHUB STATS                  -->
-<!-- ============================================ -->
 
 ## 📊 GitHub Stats
 
@@ -171,10 +144,6 @@
 </div>
 
 ---
-
-<!-- ============================================ -->
-<!--              CONTRIBUTION SNAKE              -->
-<!-- ============================================ -->
 
 ## 🐍 Contribution Snake
 
@@ -190,9 +159,25 @@
 
 ---
 
-<!-- ============================================ -->
-<!--                    FOOTER                    -->
-<!-- ============================================ -->
+## 👾 Pac-Man Contribution Graph
+
+<div align="center">
+
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/darshanmr-911/darshanmr-911/output/pacman-contribution-graph-dark.svg"/>
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://raw.githubusercontent.com/darshanmr-911/darshanmr-911/output/pacman-contribution-graph.svg"/>
+  <img
+    alt="Pac-Man contribution graph"
+    src="https://raw.githubusercontent.com/darshanmr-911/darshanmr-911/output/pacman-contribution-graph.svg"/>
+</picture>
+
+</div>
+
+---
 
 ## 💚 Thanks for Visiting 💚
 
