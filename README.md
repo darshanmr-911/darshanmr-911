@@ -40,13 +40,6 @@
   </a>
 </p>
 
----
-
-## 👀 Profile Views
-
-<div align="center">
-  <img src="https://komarev.com/ghpvc/?username=darshanmr-911&label=PROFILE%20VIEWS&color=00FF41&style=for-the-badge" alt="Profile Views"/>
-</div>
 
 ---
 
