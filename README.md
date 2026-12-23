@@ -55,7 +55,8 @@
 
   <br>
 
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=16&duration=2200&pause=1000&color=00FF41&center=true&vCenter=true&width=600&height=40&lines=INPUT+%E2%86%92+PROCESSING+%E2%86%92+OUTPUT;Artificial+Intelligence+%F0%9F%A4%96;Building+the+Future+with+Code+%F0%9F%92%9A" alt="Neural Network Status"/>
+  <img src="https://readme-typing-svg.demolab.com?
+font=Fira+Code&weight=600&size=16&duration=2200&pause=1000&color=00FF41&center=true&vCenter=true&width=600&height=40&lines=INPUT+%E2%86%92+PROCESSING+%E2%86%92+OUTPUT;Artificial+Intelligence+%F0%9F%A4%96;Building+the+Future+with+Code+%F0%9F%92%9A" alt="Neural Network Status"/>
 
 </div>
 
