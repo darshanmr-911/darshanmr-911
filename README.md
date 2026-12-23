@@ -126,14 +126,18 @@
 
 ---
 
-## 📊 GitHub Stats
+<p align="center">
+  <img src="https://js-readme-typing-svg.vercel.app/svg?lines=%E2%96%88%20GITHUB%20STATS%20%E2%96%88&fontFamily=Fira%20Code&fontSize=32&fontWeight=700&color=00FF41&width=650&height=75&background=0D1117" alt="Animated GitHub Stats"/>
+</p>
+
 
 <div align="center">
 
-<img src="https://github-readme-stats.shion.dev/api?username=darshanmr-911&theme=dark&hide_border=false&include_all_commits=true&count_private=false" width="49%" alt="GitHub Stats"/>
-<img src="https://streak-stats.demolab.com/?user=darshanmr-911&theme=dark&hide_border=false" width="49%" alt="GitHub Streak"/>
+<img src="https://github-readme-stats.vercel.app/api?username=darshanmr-911&show_icons=true&include_all_commits=true&hide_border=true&bg_color=0D1117&title_color=00FF41&icon_color=00FF41&text_color=FFFFFF" width="49%" alt="GitHub Stats"/>
 
-<img src="https://github-readme-stats.shion.dev/api/top-langs/?username=darshanmr-911&theme=dark&hide_border=false&layout=compact" width="50%" alt="Top Languages"/>
+<img src="https://streak-stats.demolab.com/?user=darshanmr-911&hide_border=true&background=0D1117&ring=00FF41&fire=00FF41&currStreakLabel=00FF41&sideLabels=00FF41&currStreakNum=FFFFFF&sideNums=FFFFFF&dates=8B949E" width="49%" alt="GitHub Streak"/>
+
+<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=darshanmr-911&layout=compact&hide_border=true&bg_color=0D1117&title_color=00FF41&text_color=FFFFFF" width="50%" alt="Top Languages"/>
 
 </div>
 
