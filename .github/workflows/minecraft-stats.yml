@@ -10,7 +10,6 @@ name: Update Minecraft Stats SVGs
     paths-ignore:
       - "assets/minecraft-stats.svg"
       - "assets/minecraft-languages.svg"
-      - "assets/minecraft-mining-game.svg"
 
 permissions:
   contents: write
@@ -35,12 +34,12 @@ jobs:
 
       - name: Commit updated SVGs if changed
         run: |
-          if git diff --quiet assets/minecraft-stats.svg assets/minecraft-languages.svg assets/minecraft-mining-game.svg; then
+          if git diff --quiet assets/minecraft-stats.svg assets/minecraft-languages.svg; then
             echo "No changes to Minecraft stats SVGs."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/minecraft-stats.svg assets/minecraft-languages.svg assets/minecraft-mining-game.svg
+          git add assets/minecraft-stats.svg assets/minecraft-languages.svg
           git commit -m "chore: update Minecraft stats SVGs [skip ci]"
           git push

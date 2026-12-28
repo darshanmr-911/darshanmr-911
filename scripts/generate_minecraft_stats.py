@@ -1008,18 +1008,12 @@ def main() -> None:
 
     stats_path = OUT_DIR / "minecraft-stats.svg"
     langs_path = OUT_DIR / "minecraft-languages.svg"
-    mine_path = OUT_DIR / "minecraft-mining-game.svg"
     stats_svg = build_stats_svg(stats)
     langs_svg = build_languages_svg(stats)
     stats_path.write_text(stats_svg, encoding="utf-8")
     langs_path.write_text(langs_svg, encoding="utf-8")
     print(f"Wrote {stats_path} ({len(stats_svg):,} bytes)")
     print(f"Wrote {langs_path} ({len(langs_svg):,} bytes)")
-
-    grid = fetch_contribution_grid(GITHUB_USER)
-    mine_svg = build_mining_game_svg(grid, GITHUB_USER)
-    mine_path.write_text(mine_svg, encoding="utf-8")
-    print(f"Wrote {mine_path} ({len(mine_svg):,} bytes, weeks={len(grid)})")
 
 
 if __name__ == "__main__":
