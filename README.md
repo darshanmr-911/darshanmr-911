@@ -21,17 +21,7 @@
 ## 🌀 Multiplayer Portals
 
 <div align="center">
-
-<a href="mailto:dmr565346@gmail.com">
-  <img src="https://img.shields.io/badge/EMAIL-REDSTONE%20MAIL-B91C1C?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/>
-</a>
-<a href="https://github.com/darshanmr-911">
-  <img src="https://img.shields.io/badge/GITHUB-DARSHANMR--911-2E7D25?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/>
-</a>
-<a href="https://www.linkedin.com/in/darshan-2a162442b/">
-  <img src="https://img.shields.io/badge/LINKEDIN-CONNECT-148A99?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/>
-</a>
-
+  <a href="https://www.linkedin.com/in/darshan-2a162442b/"><img src="./assets/portal-linkedin.svg" width="31%" alt="LinkedIn — darshan-2a162442b"/></a>&nbsp;&nbsp;<a href="mailto:dmr565346@gmail.com"><img src="./assets/portal-gmail.svg" width="31%" alt="Gmail — dmr565346@gmail.com"/></a>&nbsp;&nbsp;<a href="https://github.com/darshanmr-911"><img src="./assets/portal-github.svg" width="31%" alt="GitHub — darshanmr-911"/></a>
 </div>
 
 ---
