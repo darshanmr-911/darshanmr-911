@@ -642,46 +642,199 @@ def fetch_contribution_grid(user: str) -> list[list[tuple[str, int]]]:
 
 
 def build_mining_game_svg(grid: list[list[tuple[str, int]]], user: str) -> str:
-    w, h = 860, 248
+    """Clean full-width Minecraft arcade maze game matching classic contribution graph layout."""
+    from collections import deque
+
     num_cols = len(grid)
-    cell, gap = 13, 2
+    num_rows = 7
+    cell, gap = 20, 2
     pitch = cell + gap
-    grid_w = num_cols * pitch - gap
-    x0 = (w - grid_w) // 2
-    y0 = 68
+    x0, y0 = 0, 18
+    w = num_cols * pitch
+    h = 184
 
-    parts = gui_frame_open(
-        w,
-        h,
-        "Daily Mining Activity — Overworld Contribution Mine",
-        "[STEVE vs MOBS]",
-        "#1E6B1E",
-        f"Animated Minecraft contribution mining game for {user}",
-        "mineCanvasClip",
-    )
+    # Map active contribution cells
+    level_grid: dict[tuple[int, int], int] = {}
+    for c_idx, col_days in enumerate(grid):
+        for iso_d, lvl in col_days:
+            r_idx = (dt.date.fromisoformat(iso_d).weekday() + 1) % 7
+            level_grid[(c_idx, r_idx)] = lvl
 
-    # Dark mined-tunnel backdrop behind grid
-    parts.append(
-        f'<rect x="{x0 - 4}" y="{y0 - 4}" width="{grid_w + 8}" height="{7 * pitch - gap + 8}" '
-        f'fill="#090C11" stroke="#262E3D" stroke-width="2"/>'
-    )
+    tile_colors = {
+        0: "#161b22",
+        1: "#1b4728",
+        2: "#26733b",
+        3: "#39b854",
+        4: "#66ff7a",
+    }
 
-    # Subtle wooden mineshaft rail accents along rows 1, 3, 5
-    for r_idx in (1, 3, 5):
-        ry = y0 + r_idx * pitch + cell // 2
-        parts.append(
-            f'<rect x="{x0}" y="{ry - 1}" width="{grid_w}" height="2" fill="#4A3423" opacity="0.45"/>'
-        )
+    # --- Build clean, airy, 100%-connected arcade maze walls ---
+    def edge_key(a: tuple[int, int], b: tuple[int, int]) -> tuple[tuple[int, int], tuple[int, int]]:
+        return (a, b) if a <= b else (b, a)
 
-    # Day-of-week labels (M, W, F)
-    for dow, lbl in ((1, "M"), (3, "W"), (5, "F")):
-        ly = y0 + dow * pitch + 10
-        parts.append(
-            f'<text x="{x0 - 11}" y="{ly}" text-anchor="middle" font-family="{MONO_FONT}" '
-            f'font-size="9" font-weight="bold" fill="#8B949E">{lbl}</text>'
-        )
+    walls: set[tuple[tuple[int, int], tuple[int, int]]] = set()
 
-    # Month labels aligned to month-start columns (skip close overlaps < 3 cols)
+    def is_fully_connected(test_walls: set) -> bool:
+        seen = {(0, 0)}
+        q = deque([(0, 0)])
+        while q:
+            c, r = q.popleft()
+            for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nc, nr = c + dc, r + dr
+                if 0 <= nc < num_cols and 0 <= nr < num_rows and (nc, nr) not in seen:
+                    if edge_key((c, r), (nc, nr)) not in test_walls:
+                        seen.add((nc, nr))
+                        q.append((nc, nr))
+        return len(seen) == num_cols * num_rows
+
+    def try_add_wall(a: tuple[int, int], b: tuple[int, int]) -> None:
+        if not (0 <= a[0] < num_cols and 0 <= a[1] < num_rows):
+            return
+        if not (0 <= b[0] < num_cols and 0 <= b[1] < num_rows):
+            return
+        ek = edge_key(a, b)
+        if ek in walls:
+            return
+        walls.add(ek)
+        if not is_fully_connected(walls):
+            walls.remove(ek)
+
+    # Classic Pac-Man-inspired corridor & chamber motifs repeated cleanly across board
+    rng = random.Random(42)
+    for block_start in range(0, num_cols, 7):
+        span = min(4, num_cols - block_start)
+        row_top = rng.choice([0, 1])
+        row_bot = rng.choice([4, 5])
+        for c in range(block_start, block_start + span):
+            if c % 7 != 3:
+                try_add_wall((c, row_top), (c, row_top + 1))
+        for c in range(block_start + 1, min(num_cols, block_start + span + 2)):
+            if (c + block_start) % 5 != 0:
+                try_add_wall((c, row_bot), (c, row_bot + 1))
+
+    for c_base in range(3, num_cols - 3, 6):
+        v_start = rng.choice([1, 2])
+        v_len = rng.choice([2, 3])
+        for r in range(v_start, min(num_rows - 1, v_start + v_len)):
+            try_add_wall((c_base, r), (c_base + 1, r))
+        cap_r = v_start + 1 if v_start + 1 < num_rows - 1 else v_start
+        for c in range(c_base + 1, min(num_cols - 1, c_base + 4)):
+            try_add_wall((c, cap_r), (c, cap_r + 1))
+
+    for c in range(0, num_cols - 1, 9):
+        for dc in range(3):
+            if c + dc < num_cols:
+                try_add_wall((c + dc, 2), (c + dc, 3))
+
+    def cell_center(cell_pos: tuple[int, int]) -> tuple[int, int]:
+        return (x0 + cell_pos[0] * pitch + cell // 2, y0 + cell_pos[1] * pitch + cell // 2)
+
+    def neighbors(pos: tuple[int, int]) -> list[tuple[int, int]]:
+        c, r = pos
+        out = []
+        for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nc, nr = c + dc, r + dr
+            if 0 <= nc < num_cols and 0 <= nr < num_rows and edge_key(pos, (nc, nr)) not in walls:
+                out.append((nc, nr))
+        return out
+
+    def bfs_path(start: tuple[int, int], targets: set[tuple[int, int]]) -> list[tuple[int, int]]:
+        if start in targets:
+            return [start]
+        prev: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
+        q = deque([start])
+        while q:
+            cur = q.popleft()
+            for nb in neighbors(cur):
+                if nb in prev:
+                    continue
+                prev[nb] = cur
+                if nb in targets:
+                    path = [nb]
+                    while prev[path[-1]] is not None:
+                        path.append(prev[path[-1]])
+                    path.reverse()
+                    return path
+                q.append(nb)
+        return [start]
+
+    # --- Steve's BFS Mining Path (mines 100% of active cells, zero wall clipping) ---
+    unmined = {pos for pos, lvl in level_grid.items() if lvl > 0}
+    start_pos = min(unmined, key=lambda p: (p[0], p[1])) if unmined else (0, 0)
+    steve_path: list[tuple[int, int]] = [start_pos]
+    first_visit: dict[tuple[int, int], int] = {}
+    if start_pos in unmined:
+        first_visit[start_pos] = 0
+        unmined.remove(start_pos)
+
+    cur = start_pos
+    while unmined:
+        seg = bfs_path(cur, unmined)
+        for nxt in seg[1:]:
+            steve_path.append(nxt)
+            step_idx = len(steve_path) - 1
+            if nxt in unmined:
+                first_visit[nxt] = step_idx
+                unmined.remove(nxt)
+        cur = steve_path[-1]
+
+    def compress_path_d(pts: list[tuple[int, int]]) -> str:
+        """Merge collinear orthogonal segments into compact SVG M/L path."""
+        coords = [cell_center(p) for p in pts]
+        if len(coords) <= 1:
+            x, y = coords[0]
+            return f"M{x},{y}"
+        kept = [coords[0]]
+        for i in range(1, len(coords) - 1):
+            dx1 = coords[i][0] - coords[i - 1][0]
+            dy1 = coords[i][1] - coords[i - 1][1]
+            dx2 = coords[i + 1][0] - coords[i][0]
+            dy2 = coords[i + 1][1] - coords[i][1]
+            if dx1 * dy2 != dy1 * dx2:
+                kept.append(coords[i])
+        kept.append(coords[-1])
+        return "M" + " L".join(f"{x},{y}" for x, y in kept)
+
+    def build_mob_loop(anchor: tuple[int, int], target_steps: int, seed_val: int) -> list[tuple[int, int]]:
+        """Build a smooth closed wall-respecting corridor loop around anchor."""
+        mrng = random.Random(seed_val)
+        ac = max(0, min(num_cols - 1, anchor[0]))
+        ar = max(0, min(num_rows - 1, anchor[1]))
+        start = (ac, ar)
+        path = [start]
+        prev = None
+        cur_p = start
+        visited_cnt = {start: 1}
+        for _ in range(target_steps):
+            nbs = neighbors(cur_p)
+            if not nbs:
+                break
+            non_back = [n for n in nbs if n != prev] or nbs
+            min_v = min(visited_cnt.get(n, 0) for n in non_back)
+            choices = [n for n in non_back if visited_cnt.get(n, 0) == min_v]
+            nxt = mrng.choice(choices)
+            path.append(nxt)
+            visited_cnt[nxt] = visited_cnt.get(nxt, 0) + 1
+            prev = cur_p
+            cur_p = nxt
+        back = bfs_path(cur_p, {start})
+        path.extend(back[1:])
+        return path
+
+    total_steps = max(1, len(steve_path) - 1)
+    dur = max(45, min(75, round(total_steps * 0.13)))
+    run_frac = 0.93
+    reset_frac = 0.98
+    steve_d = compress_path_d(steve_path)
+
+    # --- Build crisp SVG ---
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="100%" role="img" '
+        f'aria-label="Minecraft arcade maze contribution game for {xml_escape(user)}">',
+        f'<rect width="{w}" height="{h}" fill="#0d1117"/>',
+    ]
+
+    # Month labels matching GitHub clean typography
     month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     last_month = None
     last_lbl_col = -10
@@ -690,206 +843,155 @@ def build_mining_game_svg(grid: list[list[tuple[str, int]]], user: str) -> str:
             continue
         m = int(col_days[0][0][5:7])
         if m != last_month and c_idx - last_lbl_col >= 3:
-            mx = x0 + c_idx * pitch
+            mx = x0 + c_idx * pitch + 2
             parts.append(
-                f'<text x="{mx}" y="58" font-family="{MONO_FONT}" font-size="10" '
-                f'font-weight="bold" fill="#A8B3C2">{month_names[m - 1]}</text>'
+                f'<text x="{mx}" y="12" font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',Helvetica,Arial,sans-serif" '
+                f'font-size="10" fill="#8b949e">{month_names[m - 1]}</text>'
             )
             last_lbl_col = c_idx
         last_month = m
 
-    # Serpentine timing math (30s synchronized loop)
-    dur = 30.0
-    run_frac = 0.88
-    reset_frac = 0.98
-    total_dist = 6 * num_cols + (num_cols - 1) if num_cols > 0 else 1
-
-    # Ore block color specs: (base, speck1, speck2)
-    ore_styles = {
-        0: ("#1B212C", "#252D3B", None),
-        1: ("#255B35", "#42B55A", None),
-        2: ("#1E8C3F", "#55FF55", "#9CFF9C"),
-        3: ("#187C8C", "#4AEDD9", "#A8FFFF"),
-        4: ("#9E7208", "#FFD700", "#A8FFFF"),
-    }
-
-    active_days = 0
-    for c_idx, col_days in enumerate(grid):
-        for iso_d, lvl in col_days:
-            r_idx = (dt.date.fromisoformat(iso_d).weekday() + 1) % 7
+    # Contribution tiles (clean big 20x20 blocks, zero internal clutter)
+    for c_idx in range(num_cols):
+        for r_idx in range(num_rows):
+            lvl = level_grid.get((c_idx, r_idx))
+            if lvl is None:
+                continue
             bx = x0 + c_idx * pitch
             by = y0 + r_idx * pitch
-            base, sp1, sp2 = ore_styles[lvl]
-
+            orig_col = tile_colors[lvl]
             if lvl == 0:
-                parts.append(f'<rect x="{bx}" y="{by}" width="{cell}" height="{cell}" fill="{base}"/>')
-                parts.append(f'<rect x="{bx}" y="{by}" width="{cell}" height="2" fill="{sp1}"/>')
+                parts.append(f'<rect x="{bx}" y="{by}" width="{cell}" height="{cell}" rx="3" fill="{orig_col}"/>')
             else:
-                active_days += 1
-                step_in_row = c_idx if r_idx % 2 == 0 else (num_cols - 1 - c_idx)
-                dist = r_idx * num_cols + step_in_row
-                t_hit = (dist / total_dist) * run_frac
-                t_hit = min(0.975, max(0.002, t_hit))
+                visit_step = first_visit.get((c_idx, r_idx), 0)
+                t_hit = min(0.975, max(0.001, (visit_step / total_steps) * run_frac))
                 kt = f"0;{t_hit:.4f};{reset_frac:.4f};1"
+                vals = f"{orig_col};#161b22;{orig_col};{orig_col}"
                 parts.append(
-                    f'<g opacity="1">'
-                    f'<animate attributeName="opacity" dur="{dur:.0f}s" repeatCount="indefinite" '
-                    f'calcMode="discrete" keyTimes="{kt}" values="1;0.14;1;1"/>'
-                    f'<rect x="{bx}" y="{by}" width="{cell}" height="{cell}" fill="{base}"/>'
-                    f'<rect x="{bx + 2}" y="{by + 3}" width="3" height="3" fill="{sp1}"/>'
-                    f'<rect x="{bx + 8}" y="{by + 7}" width="3" height="3" fill="{sp2 or sp1}"/>'
-                    f"</g>"
+                    f'<rect x="{bx}" y="{by}" width="{cell}" height="{cell}" rx="3" fill="{orig_col}">'
+                    f'<animate attributeName="fill" dur="{dur}s" repeatCount="indefinite" '
+                    f'calcMode="discrete" keyTimes="{kt}" values="{vals}"/>'
+                    f"</rect>"
                 )
 
-    # Exact Euclidean serpentine polyline vertices (center of each row start/end)
-    verts: list[tuple[float, float]] = []
-    for r_idx in range(7):
-        cy = y0 + r_idx * pitch + cell / 2.0
-        lx = x0 + cell / 2.0
-        rx = x0 + (num_cols - 1) * pitch + cell / 2.0
-        if r_idx % 2 == 0:
-            verts.append((lx, cy))
-            verts.append((rx, cy))
+    # Crisp white-silver arcade maze walls right inside the 2px gaps
+    wall_lines = []
+    for (c1, r1), (c2, r2) in sorted(walls):
+        if r1 == r2:
+            wx = x0 + (max(c1, c2)) * pitch - 1
+            wy1 = y0 + r1 * pitch - 1
+            wy2 = wy1 + pitch
+            wall_lines.append(f"M{wx},{wy1} L{wx},{wy2}")
         else:
-            verts.append((rx, cy))
-            verts.append((lx, cy))
+            wy = y0 + (max(r1, r2)) * pitch - 1
+            wx1 = x0 + c1 * pitch - 1
+            wx2 = wx1 + pitch
+            wall_lines.append(f"M{wx1},{wy} L{wx2},{wy}")
+    if wall_lines:
+        parts.append(
+            f'<path d="{" ".join(wall_lines)}" fill="none" stroke="#e6edf3" stroke-width="2.2" stroke-linecap="square"/>'
+        )
 
-    cum_len = [0.0]
-    for i in range(1, len(verts)):
-        dx = verts[i][0] - verts[i - 1][0]
-        dy = verts[i][1] - verts[i - 1][1]
-        cum_len.append(cum_len[-1] + math.hypot(dx, dy))
-    total_len = cum_len[-1] or 1.0
-
-    path_d = "M " + " L ".join(f"{vx:.1f},{vy:.1f}" for vx, vy in verts)
-    base_kps = [d / total_len for d in cum_len]
-
-    # Steve keyTimes & keyPoints (0 -> run_frac moving smoothly, hold until reset, snap back)
-    steve_kts = ["0.0000"]
-    steve_kps = ["0.0000"]
-    for i in range(1, len(verts)):
-        steve_kts.append(f"{base_kps[i] * run_frac:.4f}")
-        steve_kps.append(f"{base_kps[i]:.4f}")
-    steve_kts.extend([f"{reset_frac:.4f}", "1.0000"])
-    steve_kps.extend(["1.0000", "0.0000"])
-
-    # Creeper chasing behind Steve along same path (delayed by 0.045)
-    delay = 0.045
-    creeper_kts = ["0.0000", f"{delay:.4f}"]
-    creeper_kps = ["0.0000", "0.0000"]
-    for i in range(1, len(verts)):
-        kt = delay + base_kps[i] * run_frac
-        if kt < reset_frac:
-            creeper_kts.append(f"{kt:.4f}")
-            creeper_kps.append(f"{base_kps[i]:.4f}")
-    creeper_kts.extend([f"{reset_frac:.4f}", "1.0000"])
-    creeper_kps.extend([creeper_kps[-1], "0.0000"])
-
-    # Close crispEdges briefly for smooth animateMotion while sprites themselves keep crisp pixels
-    parts.append("</g>")
-
-    # 1. Patrolling Enderman along row 2
-    ey = y0 + 2 * pitch + cell / 2.0
-    enderman_path = f"M {x0 + 40:.1f},{ey:.1f} L {x0 + grid_w - 40:.1f},{ey:.1f} L {x0 + 40:.1f},{ey:.1f}"
-    parts.append(
-        '<g shape-rendering="crispEdges">'
-        f'<animateMotion dur="14s" repeatCount="indefinite" path="{enderman_path}"/>'
-        '<rect x="-6" y="-8" width="12" height="16" fill="#181822" stroke="#000000" stroke-width="1"/>'
-        '<rect x="-5" y="-4" width="3" height="2" fill="#E040FB"/>'
-        '<rect x="2" y="-4" width="3" height="2" fill="#E040FB"/>'
-        '<rect x="-3" y="4" width="6" height="4" fill="#0B0B12"/>'
-        "</g>"
-    )
-
-    # 2. Patrolling Zombie along row 5
-    zy = y0 + 5 * pitch + cell / 2.0
-    zombie_path = f"M {x0 + grid_w - 50:.1f},{zy:.1f} L {x0 + 50:.1f},{zy:.1f} L {x0 + grid_w - 50:.1f},{zy:.1f}"
-    parts.append(
-        '<g shape-rendering="crispEdges">'
-        f'<animateMotion dur="18s" repeatCount="indefinite" path="{zombie_path}"/>'
-        '<rect x="-6" y="-7" width="12" height="8" fill="#4F8A42" stroke="#1E3B18" stroke-width="1"/>'
-        '<rect x="-4" y="-4" width="2" height="2" fill="#101A0E"/>'
-        '<rect x="2" y="-4" width="2" height="2" fill="#101A0E"/>'
-        '<rect x="-5" y="1" width="10" height="6" fill="#1E7C88"/>'
-        "</g>"
-    )
-
-    # 3. Chasing Creeper behind Steve (fades in cleanly once Steve pulls ahead)
-    parts.append(
-        '<g shape-rendering="crispEdges" opacity="0">'
-        f'<animate attributeName="opacity" dur="{dur:.0f}s" repeatCount="indefinite" '
-        f'calcMode="discrete" keyTimes="0.0000;{delay:.4f};{reset_frac:.4f};1.0000" values="0;1;0;0"/>'
-        f'<animateMotion dur="{dur:.0f}s" repeatCount="indefinite" calcMode="linear" '
-        f'keyTimes="{";".join(creeper_kts)}" keyPoints="{";".join(creeper_kps)}" path="{path_d}"/>'
-        '<rect x="-6" y="-6" width="12" height="12" fill="#4BAE3E" stroke="#163812" stroke-width="1"/>'
-        '<rect x="-4" y="-4" width="3" height="3" fill="#111A10"/>'
-        '<rect x="1" y="-4" width="3" height="3" fill="#111A10"/>'
-        '<rect x="-2" y="-1" width="4" height="3" fill="#111A10"/>'
-        '<rect x="-4" y="1" width="2" height="3" fill="#111A10"/>'
-        '<rect x="2" y="1" width="2" height="3" fill="#111A10"/>'
-        "</g>"
-    )
-
-    # 4. Hero Sprite: Pixel Steve with swinging Diamond Pickaxe
-    parts.append(
-        '<g shape-rendering="crispEdges">'
-        f'<animateMotion dur="{dur:.0f}s" repeatCount="indefinite" calcMode="linear" '
-        f'keyTimes="{";".join(steve_kts)}" keyPoints="{";".join(steve_kps)}" path="{path_d}"/>'
-        # Soft glow ring around Steve so he pops sharply against the ore grid
-        '<circle cx="0" cy="0" r="10" fill="#4AEDD9" opacity="0.22"/>'
-        # Hair & head
-        '<rect x="-6" y="-7" width="12" height="9" fill="#C69C6D" stroke="#2B1B0E" stroke-width="1"/>'
-        '<rect x="-6" y="-7" width="12" height="3" fill="#4E3018"/>'
-        '<rect x="-4" y="-3" width="2" height="2" fill="#2A2A8C"/>'
-        '<rect x="2" y="-3" width="2" height="2" fill="#2A2A8C"/>'
-        # Cyan shirt
-        '<rect x="-5" y="2" width="10" height="5" fill="#1E9AAA"/>'
-        # Swinging Diamond Pickaxe
-        '<g transform="translate(5, 1)">'
-        '<animateTransform attributeName="transform" type="rotate" values="-28;26;-28" dur="0.38s" repeatCount="indefinite" additive="sum"/>'
-        '<rect x="0" y="-6" width="2" height="10" fill="#8C6239"/>'
-        '<rect x="-3" y="-8" width="8" height="2" fill="#4AEDD9"/>'
-        '<rect x="-4" y="-6" width="2" height="2" fill="#1CB0BF"/>'
-        '<rect x="4" y="-6" width="2" height="2" fill="#A8FFFF"/>'
-        "</g>"
-        "</g>"
-    )
-
-    parts.append('<g shape-rendering="crispEdges">')
-
-    # Bottom HUD Legend Bar (y=186..220)
-    parts.append('<rect x="34" y="186" width="792" height="30" fill="#0B0E14" opacity="0.82" stroke="#232B3A" stroke-width="1"/>')
-    parts.append(
-        f'<text x="50" y="205" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="#A8B3C2">Less</text>'
-    )
-    for lvl_i in range(5):
-        sx = 88 + lvl_i * 19
-        sy = 195
-        base, sp1, sp2 = ore_styles[lvl_i]
-        parts.append(f'<rect x="{sx}" y="{sy}" width="13" height="13" fill="{base}" stroke="#000000" stroke-width="1"/>')
-        parts.append(f'<rect x="{sx + 2}" y="{sy + 3}" width="3" height="3" fill="{sp1}"/>')
-        if sp2:
-            parts.append(f'<rect x="{sx + 8}" y="{sy + 7}" width="3" height="3" fill="{sp2}"/>')
-    parts.append(
-        f'<text x="190" y="205" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="#A8B3C2">More</text>'
-    )
-
-    # Pixel Diamond Pickaxe HUD icon on right
-    pick_mini = [
-        "01110",
-        "12321",
-        "00400",
-        "00400",
-        "00400",
+    # --- 4 High-Contrast 20x20 Minecraft Mobs on Closed BFS Maze Loops ---
+    mob_specs = [
+        (
+            int(num_cols * 0.36),
+            1,
+            34,
+            19,
+            801,
+            # Pink Axolotl (vivid Pinky contrast)
+            '<rect x="-7" y="-5" width="14" height="10" rx="2" fill="#FF7EB6" stroke="#8C1D53" stroke-width="1"/>'
+            '<rect x="-10" y="-4" width="3" height="2" fill="#E03A8C"/>'
+            '<rect x="-10" y="0" width="3" height="2" fill="#E03A8C"/>'
+            '<rect x="7" y="-4" width="3" height="2" fill="#E03A8C"/>'
+            '<rect x="7" y="0" width="3" height="2" fill="#E03A8C"/>'
+            '<rect x="-4" y="-2" width="2" height="3" fill="#1F0A14"/>'
+            '<rect x="2" y="-2" width="2" height="3" fill="#1F0A14"/>'
+            '<rect x="-2" y="2" width="4" height="1.5" fill="#B52B6B"/>',
+        ),
+        (
+            int(num_cols * 0.53),
+            3,
+            38,
+            22,
+            802,
+            # Blaze (vivid Orange-Gold Clyde contrast)
+            '<rect x="-6" y="-6" width="12" height="10" fill="#FF9900" stroke="#7A3800" stroke-width="1"/>'
+            '<rect x="-4" y="-3" width="3" height="2" fill="#FFFF66"/>'
+            '<rect x="1" y="-3" width="3" height="2" fill="#FFFF66"/>'
+            '<rect x="-8" y="2" width="2" height="6" fill="#FFD95A"/>'
+            '<rect x="-3" y="4" width="2" height="5" fill="#FFAA00"/>'
+            '<rect x="1" y="4" width="2" height="5" fill="#FFAA00"/>'
+            '<rect x="6" y="2" width="2" height="6" fill="#FFD95A"/>',
+        ),
+        (
+            int(num_cols * 0.72),
+            5,
+            36,
+            20,
+            803,
+            # Charged Creeper (vivid Cyan Inky contrast)
+            '<rect x="-7" y="-7" width="14" height="14" fill="#4AEDD9" stroke="#0C4A52" stroke-width="1"/>'
+            '<rect x="-8" y="-8" width="16" height="16" fill="none" stroke="#A8FFFF" stroke-width="1" opacity="0.85"/>'
+            '<rect x="-5" y="-4" width="3" height="3" fill="#0B191C"/>'
+            '<rect x="2" y="-4" width="3" height="3" fill="#0B191C"/>'
+            '<rect x="-2" y="-1" width="4" height="3" fill="#0B191C"/>'
+            '<rect x="-4" y="1" width="2" height="4" fill="#0B191C"/>'
+            '<rect x="2" y="1" width="2" height="4" fill="#0B191C"/>',
+        ),
+        (
+            int(num_cols * 0.90),
+            1,
+            32,
+            18,
+            804,
+            # Magma Cube (vivid Red Blinky contrast)
+            '<rect x="-7" y="-7" width="14" height="14" fill="#FF3B3B" stroke="#5C0B0B" stroke-width="1"/>'
+            '<rect x="-7" y="-1" width="14" height="2" fill="#7A1111"/>'
+            '<rect x="-5" y="-4" width="3" height="2" fill="#FFE066"/>'
+            '<rect x="2" y="-4" width="3" height="2" fill="#FFE066"/>'
+            '<rect x="-5" y="2" width="10" height="2" fill="#FF9900"/>'
+            '<rect x="-3" y="4" width="2" height="2" fill="#FFE066"/>'
+            '<rect x="1" y="4" width="2" height="2" fill="#FFE066"/>',
+        ),
     ]
-    parts.append(render_pixel_sprite(pick_mini, 536, 193, 3, {"1": "#115C63", "2": "#4AEDD9", "3": "#A8FFFF", "4": "#8C6239"}))
+
+    for ac, ar, t_steps, m_dur, m_seed, sprite in mob_specs:
+        loop_pts = build_mob_loop((ac, ar), t_steps, m_seed)
+        mob_d = compress_path_d(loop_pts)
+        parts.append(
+            '<g shape-rendering="crispEdges">'
+            f'<animateMotion dur="{m_dur}s" repeatCount="indefinite" path="{mob_d}"/>'
+            f"{sprite}"
+            "</g>"
+        )
+
+    # --- Hero: Pixel Steve with Swinging Gold Pickaxe ---
     parts.append(
-        f'<text x="810" y="205" text-anchor="end" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="#D0D7DE">'
-        f'ORE VEINS: <tspan fill="#55FF55">{active_days}</tspan> ACTIVE DAYS  |  <tspan fill="#4AEDD9">{num_cols}</tspan> WEEKS'
-        f"</text>"
+        '<g shape-rendering="crispEdges">'
+        f'<animateMotion dur="{dur}s" repeatCount="indefinite" calcMode="linear" '
+        f'keyPoints="0;1;1;0" keyTimes="0;{run_frac:.4f};{reset_frac:.4f};1" path="{steve_d}"/>'
+        '<circle cx="0" cy="0" r="11" fill="#FFD95A" opacity="0.22"/>'
+        # Brown hair & warm face
+        '<rect x="-7" y="-8" width="14" height="11" fill="#F2C094" stroke="#3D2614" stroke-width="1"/>'
+        '<rect x="-7" y="-8" width="14" height="4" fill="#5C3A21"/>'
+        '<rect x="-4" y="-3" width="2" height="2" fill="#1F2937"/>'
+        '<rect x="2" y="-3" width="2" height="2" fill="#1F2937"/>'
+        '<rect x="-2" y="0" width="4" height="1.5" fill="#9E6240"/>'
+        # Bright cyan tunic
+        '<rect x="-6" y="3" width="12" height="6" fill="#00C4D4" stroke="#0B4F57" stroke-width="0.8"/>'
+        # Swinging Gold Pickaxe
+        '<g transform="translate(6, 1)">'
+        '<animateTransform attributeName="transform" type="rotate" values="-28;26;-28" dur="0.34s" repeatCount="indefinite" additive="sum"/>'
+        '<rect x="0" y="-7" width="2" height="12" fill="#8C6239"/>'
+        '<rect x="-4" y="-9" width="10" height="3" fill="#FFD700"/>'
+        '<rect x="-5" y="-7" width="2" height="2" fill="#FFAA00"/>'
+        '<rect x="5" y="-7" width="2" height="2" fill="#FFF7A8"/>'
+        "</g>"
+        "</g>"
     )
 
-    parts.append("</g>")
     parts.append("</svg>")
     return "\n".join(parts)
 
