@@ -1,0 +1,45 @@
+name: Update Minecraft Stats SVGs
+
+'on':
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "assets/minecraft-stats.svg"
+      - "assets/minecraft-languages.svg"
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate Minecraft stats & languages SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USER: ${{ github.repository_owner }}
+        run: python3 scripts/generate_minecraft_stats.py
+
+      - name: Commit updated SVGs if changed
+        run: |
+          if git diff --quiet assets/minecraft-stats.svg assets/minecraft-languages.svg; then
+            echo "No changes to Minecraft stats SVGs."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/minecraft-stats.svg assets/minecraft-languages.svg
+          git commit -m "chore: update Minecraft stats SVGs [skip ci]"
+          git push
