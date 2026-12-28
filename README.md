@@ -78,19 +78,7 @@
 ## ⛏️ Daily Mining Activity
 
 <div align="center">
-
-<picture>
-  <source
-    media="(prefers-color-scheme: dark)"
-    srcset="https://raw.githubusercontent.com/darshanmr-911/darshanmr-911/output/pacman-contribution-graph-dark.svg"/>
-  <source
-    media="(prefers-color-scheme: light)"
-    srcset="https://raw.githubusercontent.com/darshanmr-911/darshanmr-911/output/pacman-contribution-graph.svg"/>
-  <img
-    alt="Pac-Man contribution graph"
-    src="https://raw.githubusercontent.com/darshanmr-911/darshanmr-911/output/pacman-contribution-graph.svg"/>
-</picture>
-
+  <img src="./assets/minecraft-mining-game.svg" width="100%" alt="Minecraft Daily Mining Activity — Contribution Game"/>
 </div>
 
 ---

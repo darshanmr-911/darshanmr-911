@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import os
 import random
 import re
@@ -555,6 +556,344 @@ def build_languages_svg(stats: dict) -> str:
     return "\n".join(parts)
 
 
+def fetch_contribution_grid(user: str) -> list[list[tuple[str, int]]]:
+    """Return ~53 Sunday-anchored week columns of (iso_date, level 0..4) tuples."""
+    level_map = {
+        "NONE": 0,
+        "FIRST_QUARTILE": 1,
+        "SECOND_QUARTILE": 2,
+        "THIRD_QUARTILE": 3,
+        "FOURTH_QUARTILE": 4,
+    }
+    if GITHUB_TOKEN:
+        try:
+            today = dt.date.today()
+            frm = (today - dt.timedelta(days=365)).isoformat() + "T00:00:00Z"
+            to = today.isoformat() + "T23:59:59Z"
+            query = (
+                "query($login:String!,$from:DateTime!,$to:DateTime!){"
+                "user(login:$login){contributionsCollection(from:$from,to:$to){"
+                "contributionCalendar{weeks{contributionDays{date contributionLevel}}}}}}"
+            )
+            payload = json.dumps(
+                {"query": query, "variables": {"login": user, "from": frm, "to": to}}
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.github.com/graphql",
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {GITHUB_TOKEN}",
+                    "User-Agent": "minecraft-readme-stats",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            weeks_raw = (
+                data.get("data", {})
+                .get("user", {})
+                .get("contributionsCollection", {})
+                .get("contributionCalendar", {})
+                .get("weeks", [])
+            )
+            if weeks_raw:
+                grid: list[list[tuple[str, int]]] = []
+                for w in weeks_raw[-53:]:
+                    col = [
+                        (d["date"], level_map.get(d.get("contributionLevel", "NONE"), 0))
+                        for d in w.get("contributionDays", [])
+                    ]
+                    if col:
+                        grid.append(col)
+                if len(grid) >= 50:
+                    return grid
+        except Exception as exc:
+            print(f"[warn] graphql calendar fetch failed: {exc}")
+
+    # Fallback: public GitHub contributions HTML endpoint
+    raw, _ = http_get(
+        f"https://github.com/users/{user}/contributions",
+        accept="text/html,application/xhtml+xml,*/*",
+    )
+    html = raw.decode("utf-8", errors="replace")
+    pairs = re.findall(r'data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"', html)
+    if not pairs:
+        raise RuntimeError(f"No contribution cells found for {user}")
+    pairs_sorted = sorted(set((d, int(lvl)) for d, lvl in pairs), key=lambda x: x[0])
+
+    # Group into Sunday-anchored week columns
+    first_date = dt.date.fromisoformat(pairs_sorted[0][0])
+    # Python weekday(): Mon=0..Sun=6; days since Sunday: (weekday + 1) % 7
+    sun_offset = (first_date.weekday() + 1) % 7
+    week_buckets: dict[int, dict[int, tuple[str, int]]] = {}
+    for iso_d, lvl in pairs_sorted:
+        d_obj = dt.date.fromisoformat(iso_d)
+        delta_days = (d_obj - first_date).days + sun_offset
+        w_idx = delta_days // 7
+        dow = delta_days % 7  # 0=Sun..6=Sat
+        week_buckets.setdefault(w_idx, {})[dow] = (iso_d, min(4, max(0, lvl)))
+
+    grid = []
+    for w_idx in sorted(week_buckets.keys())[-53:]:
+        col = [week_buckets[w_idx][dow] for dow in sorted(week_buckets[w_idx].keys())]
+        grid.append(col)
+    return grid
+
+
+def build_mining_game_svg(grid: list[list[tuple[str, int]]], user: str) -> str:
+    w, h = 860, 248
+    num_cols = len(grid)
+    cell, gap = 13, 2
+    pitch = cell + gap
+    grid_w = num_cols * pitch - gap
+    x0 = (w - grid_w) // 2
+    y0 = 68
+
+    parts = gui_frame_open(
+        w,
+        h,
+        "Daily Mining Activity — Overworld Contribution Mine",
+        "[STEVE vs MOBS]",
+        "#1E6B1E",
+        f"Animated Minecraft contribution mining game for {user}",
+        "mineCanvasClip",
+    )
+
+    # Dark mined-tunnel backdrop behind grid
+    parts.append(
+        f'<rect x="{x0 - 4}" y="{y0 - 4}" width="{grid_w + 8}" height="{7 * pitch - gap + 8}" '
+        f'fill="#090C11" stroke="#262E3D" stroke-width="2"/>'
+    )
+
+    # Subtle wooden mineshaft rail accents along rows 1, 3, 5
+    for r_idx in (1, 3, 5):
+        ry = y0 + r_idx * pitch + cell // 2
+        parts.append(
+            f'<rect x="{x0}" y="{ry - 1}" width="{grid_w}" height="2" fill="#4A3423" opacity="0.45"/>'
+        )
+
+    # Day-of-week labels (M, W, F)
+    for dow, lbl in ((1, "M"), (3, "W"), (5, "F")):
+        ly = y0 + dow * pitch + 10
+        parts.append(
+            f'<text x="{x0 - 11}" y="{ly}" text-anchor="middle" font-family="{MONO_FONT}" '
+            f'font-size="9" font-weight="bold" fill="#8B949E">{lbl}</text>'
+        )
+
+    # Month labels aligned to month-start columns (skip close overlaps < 3 cols)
+    month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    last_month = None
+    last_lbl_col = -10
+    for c_idx, col_days in enumerate(grid):
+        if not col_days:
+            continue
+        m = int(col_days[0][0][5:7])
+        if m != last_month and c_idx - last_lbl_col >= 3:
+            mx = x0 + c_idx * pitch
+            parts.append(
+                f'<text x="{mx}" y="58" font-family="{MONO_FONT}" font-size="10" '
+                f'font-weight="bold" fill="#A8B3C2">{month_names[m - 1]}</text>'
+            )
+            last_lbl_col = c_idx
+        last_month = m
+
+    # Serpentine timing math (30s synchronized loop)
+    dur = 30.0
+    run_frac = 0.88
+    reset_frac = 0.98
+    total_dist = 6 * num_cols + (num_cols - 1) if num_cols > 0 else 1
+
+    # Ore block color specs: (base, speck1, speck2)
+    ore_styles = {
+        0: ("#1B212C", "#252D3B", None),
+        1: ("#255B35", "#42B55A", None),
+        2: ("#1E8C3F", "#55FF55", "#9CFF9C"),
+        3: ("#187C8C", "#4AEDD9", "#A8FFFF"),
+        4: ("#9E7208", "#FFD700", "#A8FFFF"),
+    }
+
+    active_days = 0
+    for c_idx, col_days in enumerate(grid):
+        for iso_d, lvl in col_days:
+            r_idx = (dt.date.fromisoformat(iso_d).weekday() + 1) % 7
+            bx = x0 + c_idx * pitch
+            by = y0 + r_idx * pitch
+            base, sp1, sp2 = ore_styles[lvl]
+
+            if lvl == 0:
+                parts.append(f'<rect x="{bx}" y="{by}" width="{cell}" height="{cell}" fill="{base}"/>')
+                parts.append(f'<rect x="{bx}" y="{by}" width="{cell}" height="2" fill="{sp1}"/>')
+            else:
+                active_days += 1
+                step_in_row = c_idx if r_idx % 2 == 0 else (num_cols - 1 - c_idx)
+                dist = r_idx * num_cols + step_in_row
+                t_hit = (dist / total_dist) * run_frac
+                t_hit = min(0.975, max(0.002, t_hit))
+                kt = f"0;{t_hit:.4f};{reset_frac:.4f};1"
+                parts.append(
+                    f'<g opacity="1">'
+                    f'<animate attributeName="opacity" dur="{dur:.0f}s" repeatCount="indefinite" '
+                    f'calcMode="discrete" keyTimes="{kt}" values="1;0.14;1;1"/>'
+                    f'<rect x="{bx}" y="{by}" width="{cell}" height="{cell}" fill="{base}"/>'
+                    f'<rect x="{bx + 2}" y="{by + 3}" width="3" height="3" fill="{sp1}"/>'
+                    f'<rect x="{bx + 8}" y="{by + 7}" width="3" height="3" fill="{sp2 or sp1}"/>'
+                    f"</g>"
+                )
+
+    # Exact Euclidean serpentine polyline vertices (center of each row start/end)
+    verts: list[tuple[float, float]] = []
+    for r_idx in range(7):
+        cy = y0 + r_idx * pitch + cell / 2.0
+        lx = x0 + cell / 2.0
+        rx = x0 + (num_cols - 1) * pitch + cell / 2.0
+        if r_idx % 2 == 0:
+            verts.append((lx, cy))
+            verts.append((rx, cy))
+        else:
+            verts.append((rx, cy))
+            verts.append((lx, cy))
+
+    cum_len = [0.0]
+    for i in range(1, len(verts)):
+        dx = verts[i][0] - verts[i - 1][0]
+        dy = verts[i][1] - verts[i - 1][1]
+        cum_len.append(cum_len[-1] + math.hypot(dx, dy))
+    total_len = cum_len[-1] or 1.0
+
+    path_d = "M " + " L ".join(f"{vx:.1f},{vy:.1f}" for vx, vy in verts)
+    base_kps = [d / total_len for d in cum_len]
+
+    # Steve keyTimes & keyPoints (0 -> run_frac moving smoothly, hold until reset, snap back)
+    steve_kts = ["0.0000"]
+    steve_kps = ["0.0000"]
+    for i in range(1, len(verts)):
+        steve_kts.append(f"{base_kps[i] * run_frac:.4f}")
+        steve_kps.append(f"{base_kps[i]:.4f}")
+    steve_kts.extend([f"{reset_frac:.4f}", "1.0000"])
+    steve_kps.extend(["1.0000", "0.0000"])
+
+    # Creeper chasing behind Steve along same path (delayed by 0.045)
+    delay = 0.045
+    creeper_kts = ["0.0000", f"{delay:.4f}"]
+    creeper_kps = ["0.0000", "0.0000"]
+    for i in range(1, len(verts)):
+        kt = delay + base_kps[i] * run_frac
+        if kt < reset_frac:
+            creeper_kts.append(f"{kt:.4f}")
+            creeper_kps.append(f"{base_kps[i]:.4f}")
+    creeper_kts.extend([f"{reset_frac:.4f}", "1.0000"])
+    creeper_kps.extend([creeper_kps[-1], "0.0000"])
+
+    # Close crispEdges briefly for smooth animateMotion while sprites themselves keep crisp pixels
+    parts.append("</g>")
+
+    # 1. Patrolling Enderman along row 2
+    ey = y0 + 2 * pitch + cell / 2.0
+    enderman_path = f"M {x0 + 40:.1f},{ey:.1f} L {x0 + grid_w - 40:.1f},{ey:.1f} L {x0 + 40:.1f},{ey:.1f}"
+    parts.append(
+        '<g shape-rendering="crispEdges">'
+        f'<animateMotion dur="14s" repeatCount="indefinite" path="{enderman_path}"/>'
+        '<rect x="-6" y="-8" width="12" height="16" fill="#181822" stroke="#000000" stroke-width="1"/>'
+        '<rect x="-5" y="-4" width="3" height="2" fill="#E040FB"/>'
+        '<rect x="2" y="-4" width="3" height="2" fill="#E040FB"/>'
+        '<rect x="-3" y="4" width="6" height="4" fill="#0B0B12"/>'
+        "</g>"
+    )
+
+    # 2. Patrolling Zombie along row 5
+    zy = y0 + 5 * pitch + cell / 2.0
+    zombie_path = f"M {x0 + grid_w - 50:.1f},{zy:.1f} L {x0 + 50:.1f},{zy:.1f} L {x0 + grid_w - 50:.1f},{zy:.1f}"
+    parts.append(
+        '<g shape-rendering="crispEdges">'
+        f'<animateMotion dur="18s" repeatCount="indefinite" path="{zombie_path}"/>'
+        '<rect x="-6" y="-7" width="12" height="8" fill="#4F8A42" stroke="#1E3B18" stroke-width="1"/>'
+        '<rect x="-4" y="-4" width="2" height="2" fill="#101A0E"/>'
+        '<rect x="2" y="-4" width="2" height="2" fill="#101A0E"/>'
+        '<rect x="-5" y="1" width="10" height="6" fill="#1E7C88"/>'
+        "</g>"
+    )
+
+    # 3. Chasing Creeper behind Steve (fades in cleanly once Steve pulls ahead)
+    parts.append(
+        '<g shape-rendering="crispEdges" opacity="0">'
+        f'<animate attributeName="opacity" dur="{dur:.0f}s" repeatCount="indefinite" '
+        f'calcMode="discrete" keyTimes="0.0000;{delay:.4f};{reset_frac:.4f};1.0000" values="0;1;0;0"/>'
+        f'<animateMotion dur="{dur:.0f}s" repeatCount="indefinite" calcMode="linear" '
+        f'keyTimes="{";".join(creeper_kts)}" keyPoints="{";".join(creeper_kps)}" path="{path_d}"/>'
+        '<rect x="-6" y="-6" width="12" height="12" fill="#4BAE3E" stroke="#163812" stroke-width="1"/>'
+        '<rect x="-4" y="-4" width="3" height="3" fill="#111A10"/>'
+        '<rect x="1" y="-4" width="3" height="3" fill="#111A10"/>'
+        '<rect x="-2" y="-1" width="4" height="3" fill="#111A10"/>'
+        '<rect x="-4" y="1" width="2" height="3" fill="#111A10"/>'
+        '<rect x="2" y="1" width="2" height="3" fill="#111A10"/>'
+        "</g>"
+    )
+
+    # 4. Hero Sprite: Pixel Steve with swinging Diamond Pickaxe
+    parts.append(
+        '<g shape-rendering="crispEdges">'
+        f'<animateMotion dur="{dur:.0f}s" repeatCount="indefinite" calcMode="linear" '
+        f'keyTimes="{";".join(steve_kts)}" keyPoints="{";".join(steve_kps)}" path="{path_d}"/>'
+        # Soft glow ring around Steve so he pops sharply against the ore grid
+        '<circle cx="0" cy="0" r="10" fill="#4AEDD9" opacity="0.22"/>'
+        # Hair & head
+        '<rect x="-6" y="-7" width="12" height="9" fill="#C69C6D" stroke="#2B1B0E" stroke-width="1"/>'
+        '<rect x="-6" y="-7" width="12" height="3" fill="#4E3018"/>'
+        '<rect x="-4" y="-3" width="2" height="2" fill="#2A2A8C"/>'
+        '<rect x="2" y="-3" width="2" height="2" fill="#2A2A8C"/>'
+        # Cyan shirt
+        '<rect x="-5" y="2" width="10" height="5" fill="#1E9AAA"/>'
+        # Swinging Diamond Pickaxe
+        '<g transform="translate(5, 1)">'
+        '<animateTransform attributeName="transform" type="rotate" values="-28;26;-28" dur="0.38s" repeatCount="indefinite" additive="sum"/>'
+        '<rect x="0" y="-6" width="2" height="10" fill="#8C6239"/>'
+        '<rect x="-3" y="-8" width="8" height="2" fill="#4AEDD9"/>'
+        '<rect x="-4" y="-6" width="2" height="2" fill="#1CB0BF"/>'
+        '<rect x="4" y="-6" width="2" height="2" fill="#A8FFFF"/>'
+        "</g>"
+        "</g>"
+    )
+
+    parts.append('<g shape-rendering="crispEdges">')
+
+    # Bottom HUD Legend Bar (y=186..220)
+    parts.append('<rect x="34" y="186" width="792" height="30" fill="#0B0E14" opacity="0.82" stroke="#232B3A" stroke-width="1"/>')
+    parts.append(
+        f'<text x="50" y="205" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="#A8B3C2">Less</text>'
+    )
+    for lvl_i in range(5):
+        sx = 88 + lvl_i * 19
+        sy = 195
+        base, sp1, sp2 = ore_styles[lvl_i]
+        parts.append(f'<rect x="{sx}" y="{sy}" width="13" height="13" fill="{base}" stroke="#000000" stroke-width="1"/>')
+        parts.append(f'<rect x="{sx + 2}" y="{sy + 3}" width="3" height="3" fill="{sp1}"/>')
+        if sp2:
+            parts.append(f'<rect x="{sx + 8}" y="{sy + 7}" width="3" height="3" fill="{sp2}"/>')
+    parts.append(
+        f'<text x="190" y="205" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="#A8B3C2">More</text>'
+    )
+
+    # Pixel Diamond Pickaxe HUD icon on right
+    pick_mini = [
+        "01110",
+        "12321",
+        "00400",
+        "00400",
+        "00400",
+    ]
+    parts.append(render_pixel_sprite(pick_mini, 536, 193, 3, {"1": "#115C63", "2": "#4AEDD9", "3": "#A8FFFF", "4": "#8C6239"}))
+    parts.append(
+        f'<text x="810" y="205" text-anchor="end" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="#D0D7DE">'
+        f'ORE VEINS: <tspan fill="#55FF55">{active_days}</tspan> ACTIVE DAYS  |  <tspan fill="#4AEDD9">{num_cols}</tspan> WEEKS'
+        f"</text>"
+    )
+
+    parts.append("</g>")
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     stats = fetch_stats(GITHUB_USER)
@@ -567,12 +906,18 @@ def main() -> None:
 
     stats_path = OUT_DIR / "minecraft-stats.svg"
     langs_path = OUT_DIR / "minecraft-languages.svg"
+    mine_path = OUT_DIR / "minecraft-mining-game.svg"
     stats_svg = build_stats_svg(stats)
     langs_svg = build_languages_svg(stats)
     stats_path.write_text(stats_svg, encoding="utf-8")
     langs_path.write_text(langs_svg, encoding="utf-8")
     print(f"Wrote {stats_path} ({len(stats_svg):,} bytes)")
     print(f"Wrote {langs_path} ({len(langs_svg):,} bytes)")
+
+    grid = fetch_contribution_grid(GITHUB_USER)
+    mine_svg = build_mining_game_svg(grid, GITHUB_USER)
+    mine_path.write_text(mine_svg, encoding="utf-8")
+    print(f"Wrote {mine_path} ({len(mine_svg):,} bytes, weeks={len(grid)})")
 
 
 if __name__ == "__main__":
