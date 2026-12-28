@@ -74,13 +74,13 @@
 ## 📊 Player Scoreboard
 
 <div align="center">
+  <img src="./assets/minecraft-stats.svg" width="100%" alt="Minecraft-themed GitHub Stats and Streak for darshanmr-911"/>
+</div>
 
-<img src="https://github-readme-stats.vercel.app/api?username=darshanmr-911&show_icons=true&include_all_commits=true&bg_color=161B22&title_color=55FF55&icon_color=4AEDD9&text_color=FFFFFF&border_color=3D9E3A&border_radius=0" width="49%" alt="GitHub Stats"/>
+<br>
 
-<img src="https://streak-stats.demolab.com/?user=darshanmr-911&background=161B22&border=3D9E3A&border_radius=0&ring=55FF55&fire=FFAA00&currStreakLabel=55FF55&sideLabels=4AEDD9&currStreakNum=FFFFFF&sideNums=FFFFFF&dates=8B949E" width="49%" alt="GitHub Streak"/>
-
-<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=darshanmr-911&layout=compact&bg_color=161B22&title_color=55FF55&text_color=FFFFFF&border_color=3D9E3A&border_radius=0" width="50%" alt="Top Languages"/>
-
+<div align="center">
+  <img src="./assets/minecraft-languages.svg" width="100%" alt="Minecraft-themed Top Languages Ore Veins for darshanmr-911"/>
 </div>
 
 ---
