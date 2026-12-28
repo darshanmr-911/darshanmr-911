@@ -1,43 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 205" width="100%" role="img" aria-label="Minecraft Server Chat Bio for darshanmr-911">
-<rect width="860" height="205" rx="6" fill="#0D1117"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 325" width="100%" role="img" aria-label="Animated Minecraft Overworld Command Terminal for darshanmr-911">
+<defs>
+<clipPath id="cmdClip0"><rect x="194" y="75" width="0" height="24"><animate attributeName="width" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.0125;0.0187;0.0250;0.0312;0.0375;0.0438;0.9833;1.0000" values="0;8;17;25;34;42;70;0;0"/></rect></clipPath>
+<clipPath id="cmdClip1"><rect x="194" y="125" width="0" height="24"><animate attributeName="width" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.0792;0.0840;0.0889;0.0938;0.0986;0.1035;0.1083;0.1132;0.1181;0.1229;0.1278;0.1326;0.9833;1.0000" values="0;8;17;25;34;42;50;59;67;76;84;92;121;0;0"/></rect></clipPath>
+<clipPath id="cmdClip2"><rect x="194" y="175" width="0" height="24"><animate attributeName="width" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.1667;0.1711;0.1755;0.1799;0.1844;0.1888;0.1932;0.1977;0.2021;0.2065;0.2109;0.2154;0.2198;0.2242;0.2286;0.2331;0.9833;1.0000" values="0;8;17;25;34;42;50;59;67;76;84;92;101;109;118;126;154;0;0"/></rect></clipPath>
+<clipPath id="cmdClip3"><rect x="194" y="225" width="0" height="24"><animate attributeName="width" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.2667;0.2700;0.2733;0.2767;0.2800;0.2833;0.2867;0.2900;0.2933;0.2967;0.3000;0.3033;0.3067;0.3100;0.3133;0.3167;0.3200;0.3233;0.3267;0.3300;0.3333;0.3367;0.3400;0.3433;0.3467;0.3500;0.3533;0.3567;0.3600;0.3633;0.9833;1.0000" values="0;8;17;25;34;42;50;59;67;76;84;92;101;109;118;126;134;143;151;160;168;176;185;193;202;210;218;227;235;244;272;0;0"/></rect></clipPath>
+</defs>
+<rect width="860" height="325" rx="6" fill="#0D1117"/>
 <g shape-rendering="crispEdges">
-<rect x="6" y="6" width="848" height="193" fill="#0A0C12" stroke="#3A3F4B" stroke-width="3"/>
+<rect x="6" y="6" width="848" height="313" fill="#0A0C12" stroke="#3A3F4B" stroke-width="3"/>
 <rect x="9" y="9" width="842" height="32" fill="#171C26"/>
 <rect x="9" y="40" width="842" height="2" fill="#2F3542"/>
 <rect x="22" y="17" width="16" height="16" fill="#866043" stroke="#000000" stroke-width="1"/>
 <rect x="22" y="17" width="16" height="6" fill="#5BA335"/>
-<text x="48" y="30" font-family="'Courier New', 'Lucida Console', monospace" font-size="13" font-weight="bold" fill="#FFFFFF">OVERWORLD SERVER</text>
-<text x="198" y="30" font-family="'Courier New', 'Lucida Console', monospace" font-size="13" font-weight="bold" fill="#55FF55">// darshanmr-911.mc</text>
-<text x="794" y="30" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#AAAAAA">1/∞ ONLINE</text>
-<rect x="806" y="28" width="5" height="5" fill="#55FF55"/>
-<rect x="813" y="25" width="5" height="8" fill="#55FF55"/>
-<rect x="820" y="22" width="5" height="11" fill="#55FF55"/>
-<rect x="827" y="19" width="5" height="14" fill="#55FF55"/>
-<rect x="834" y="16" width="5" height="17" fill="#55FF55"/>
-<text x="25" y="69" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">[Server] darshanmr-911 joined the game</text>
-<text x="24" y="68" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FFFF55">[Server] darshanmr-911 joined the game</text>
-<text x="25" y="94" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">&lt;</text>
-<text x="24" y="93" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#AAAAAA">&lt;</text>
-<text x="33.42" y="94" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">darshanmr-911</text>
-<text x="32.42" y="93" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#55FF55">darshanmr-911</text>
-<text x="142.88" y="94" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">&gt; Hey! I'm Darshan M R — 3rd Year AI &amp; ML Student</text>
-<text x="141.88" y="93" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FFFFFF">&gt; Hey! I'm Darshan M R — 3rd Year AI &amp; ML Student</text>
-<text x="25" y="119" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">[CLASS] </text>
-<text x="24" y="118" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#55FFFF">[CLASS] </text>
-<text x="92.36" y="119" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">Biome: Neural Overworld  |  Focus: AI, ML &amp; Real-World Builds</text>
-<text x="91.36" y="118" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#E6EDF3">Biome: Neural Overworld  |  Focus: AI, ML &amp; Real-World Builds</text>
-<text x="25" y="144" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">[QUEST] </text>
-<text x="24" y="143" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FF55FF">[QUEST] </text>
-<text x="92.36" y="144" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">Currently Enchanting: </text>
-<text x="91.36" y="143" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#E6EDF3">Currently Enchanting: </text>
-<text x="277.6" y="144" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">Flutter &amp; Dart [Tier II]</text>
-<text x="276.6" y="143" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FFAAFF">Flutter &amp; Dart [Tier II]</text>
-<text x="25" y="167" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">[MOTTO] </text>
-<text x="24" y="166" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#AAAAAA">[MOTTO] </text>
-<text x="92.36" y="167" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">Keep mining knowledge. Keep crafting real-world projects.</text>
-<text x="91.36" y="166" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#B0B8C4">Keep mining knowledge. Keep crafting real-world projects.</text>
-<rect x="16" y="176" width="828" height="20" fill="#050609" stroke="#2D3340" stroke-width="1"/>
-<text x="26" y="191" font-family="'Courier New', 'Lucida Console', monospace" font-size="13" font-weight="bold" fill="#55FF55">&gt; /status --mode=learning</text>
-<rect x="233" y="180" width="8" height="12" fill="#55FF55"><animate attributeName="opacity" values="1;0;1" dur="0.9s" repeatCount="indefinite"/></rect>
+<text x="48" y="30" font-family="'Courier New', 'Lucida Console', monospace" font-size="13" font-weight="bold" fill="#FFFFFF">OVERWORLD TERMINAL</text>
+<text x="208" y="30" font-family="'Courier New', 'Lucida Console', monospace" font-size="13" font-weight="bold" fill="#55FF55">// darshanmr-911.mc</text>
+<text x="784" y="30" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#AAAAAA">1/∞ ONLINE</text>
+<rect x="796" y="28" width="5" height="5" fill="#55FF55"/>
+<rect x="803" y="25" width="5" height="8" fill="#55FF55"/>
+<rect x="810" y="22" width="5" height="11" fill="#55FF55"/>
+<rect x="817" y="19" width="5" height="14" fill="#55FF55"/>
+<rect x="824" y="16" width="5" height="17" fill="#55FF55"/>
+<text x="25" y="65" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#000000">[Server] darshanmr-911 joined the game</text>
+<text x="24" y="64" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#FFFF55">[Server] darshanmr-911 joined the game</text>
+<rect x="20" y="73" width="820" height="1" fill="#1F2530"/>
+<g opacity="0">
+<animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.0125;0.9833;1.0000" values="0;1;0;0"/>
+<text x="25" y="93" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">darshanmr-911@mc:~$ </text>
+<text x="24" y="92" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#55FF55">darshanmr-911@mc:~$ </text>
+</g>
+<g clip-path="url(#cmdClip0)">
+<text x="195" y="93" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">whoami</text>
+<text x="194" y="92" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FFFFFF">whoami</text>
+</g>
+<rect x="194" y="81" width="8" height="13" fill="#55FF55" opacity="0"><animate attributeName="x" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.0125;0.0187;0.0250;0.0312;0.0375;0.0438;1.0000" values="194;202;211;219;228;236;244;194"/><animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.0125;0.0583;1.0000" values="0;1;0;0"/></rect>
+<g opacity="0">
+<animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.0583;0.9833;1.0000" values="0;1;0;0"/>
+<text x="37" y="115" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#000000">&gt; Darshan M R  [Biome: Neural Overworld]</text>
+<text x="36" y="114" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#55FFFF">&gt; Darshan M R  [Biome: Neural Overworld]</text>
+</g>
+<g opacity="0">
+<animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.0792;0.9833;1.0000" values="0;1;0;0"/>
+<text x="25" y="143" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">darshanmr-911@mc:~$ </text>
+<text x="24" y="142" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#55FF55">darshanmr-911@mc:~$ </text>
+</g>
+<g clip-path="url(#cmdClip1)">
+<text x="195" y="143" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">cat role.txt</text>
+<text x="194" y="142" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FFFFFF">cat role.txt</text>
+</g>
+<rect x="194" y="131" width="8" height="13" fill="#55FF55" opacity="0"><animate attributeName="x" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.0792;0.0840;0.0889;0.0938;0.0986;0.1035;0.1083;0.1132;0.1181;0.1229;0.1278;0.1326;1.0000" values="194;202;211;219;228;236;244;253;261;270;278;286;295;194"/><animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.0792;0.1458;1.0000" values="0;1;0;0"/></rect>
+<g opacity="0">
+<animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.1458;0.9833;1.0000" values="0;1;0;0"/>
+<text x="37" y="165" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#000000">&gt; AI &amp; ML 3rd Year Student  |  Building Real-World Projects</text>
+<text x="36" y="164" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#E6EDF3">&gt; AI &amp; ML 3rd Year Student  |  Building Real-World Projects</text>
+</g>
+<g opacity="0">
+<animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.1667;0.9833;1.0000" values="0;1;0;0"/>
+<text x="25" y="193" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">darshanmr-911@mc:~$ </text>
+<text x="24" y="192" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#55FF55">darshanmr-911@mc:~$ </text>
+</g>
+<g clip-path="url(#cmdClip2)">
+<text x="195" y="193" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">./learning --now</text>
+<text x="194" y="192" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FFFFFF">./learning --now</text>
+</g>
+<rect x="194" y="181" width="8" height="13" fill="#55FF55" opacity="0"><animate attributeName="x" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.1667;0.1711;0.1755;0.1799;0.1844;0.1888;0.1932;0.1977;0.2021;0.2065;0.2109;0.2154;0.2198;0.2242;0.2286;0.2331;1.0000" values="194;202;211;219;228;236;244;253;261;270;278;286;295;303;312;320;328;194"/><animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.1667;0.2458;1.0000" values="0;1;0;0"/></rect>
+<g opacity="0">
+<animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.2458;0.9833;1.0000" values="0;1;0;0"/>
+<text x="37" y="215" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#000000">&gt; [ENCHANTING] Flutter &amp; Dart [Tier II]</text>
+<text x="36" y="214" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#FF77FF">&gt; [ENCHANTING] Flutter &amp; Dart [Tier II]</text>
+</g>
+<g opacity="0">
+<animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.2667;0.9833;1.0000" values="0;1;0;0"/>
+<text x="25" y="243" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">darshanmr-911@mc:~$ </text>
+<text x="24" y="242" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#55FF55">darshanmr-911@mc:~$ </text>
+</g>
+<g clip-path="url(#cmdClip3)">
+<text x="195" y="243" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#000000">echo &quot;Thank you for visiting!&quot;</text>
+<text x="194" y="242" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FFFFFF">echo &quot;Thank you for visiting!&quot;</text>
+</g>
+<rect x="194" y="231" width="8" height="13" fill="#55FF55" opacity="0"><animate attributeName="x" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.2667;0.2700;0.2733;0.2767;0.2800;0.2833;0.2867;0.2900;0.2933;0.2967;0.3000;0.3033;0.3067;0.3100;0.3133;0.3167;0.3200;0.3233;0.3267;0.3300;0.3333;0.3367;0.3400;0.3433;0.3467;0.3500;0.3533;0.3567;0.3600;0.3633;1.0000" values="194;202;211;219;228;236;244;253;261;270;278;286;295;303;312;320;328;337;345;354;362;370;379;387;396;404;412;421;429;438;446;194"/><animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.2667;0.3750;1.0000" values="0;1;0;0"/></rect>
+<g opacity="0">
+<animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.3750;0.9833;1.0000" values="0;1;0;0"/>
+<text x="37" y="265" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#000000">&gt; Thank you for visiting my profile! Keep mining &amp; crafting!</text>
+<text x="36" y="264" font-family="'Courier New', 'Lucida Console', monospace" font-size="13.5" font-weight="bold" fill="#55FF55">&gt; Thank you for visiting my profile! Keep mining &amp; crafting!</text>
+</g>
+<rect x="16" y="280" width="828" height="29" fill="#050609" stroke="#2D3340" stroke-width="1"/>
+<g opacity="0">
+<animate attributeName="opacity" dur="24.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.3875;0.9833;1.0000" values="0;1;0;0"/>
+<text x="24" y="299" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#55FF55">darshanmr-911@mc:~$ </text>
+<rect x="194" y="288" width="8" height="13" fill="#55FF55"><animate attributeName="opacity" values="1;0;1" dur="0.85s" repeatCount="indefinite"/></rect>
+</g>
 </g>
 </svg>
