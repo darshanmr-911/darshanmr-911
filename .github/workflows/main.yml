@@ -7,8 +7,6 @@ name: Generate Pac-Man Contribution Graph
   push:
     branches:
       - main
-    paths-ignore:
-      - "assets/minecraft-mining-game.svg"
 
 jobs:
   generate:
@@ -16,33 +14,10 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Generate Pac-Man graph
         uses: abozanona/pacman-contribution-graph@main
         with:
           github_user_name: ${{ github.repository_owner }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Reskin into Minecraft theme
-        run: python3 scripts/theme_minecraft_game.py dist/pacman-contribution-graph-dark.svg assets/minecraft-mining-game.svg
-
-      - name: Commit Minecraft game SVG to main if changed
-        run: |
-          if git diff --quiet assets/minecraft-mining-game.svg; then
-            echo "No changes to Minecraft mining game SVG."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/minecraft-mining-game.svg
-          git commit -m "chore: update Minecraft mining game SVG [skip ci]"
-          git push
 
       - name: Push generated SVG
         uses: crazy-max/ghaction-github-pages@v3.1.0
