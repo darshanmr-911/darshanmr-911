@@ -78,7 +78,11 @@
 ## ⛏️ Daily Mining Activity
 
 <div align="center">
-  <img src="./assets/minecraft-mining-game.svg" width="100%" alt="Minecraft Daily Mining Activity — Contribution Game"/>
+  <img
+    src="./assets/minecraft-mining-game.svg"
+    width="100%"
+    alt="Darshan's Dynamic Contribution Mining World"
+  />
 </div>
 
 ---
