@@ -170,17 +170,17 @@
 <rect x="818" y="200" width="30" height="30" fill="#181D28"/>
 </g>
 <rect x="32" y="54" width="796" height="26" fill="#080A0F" stroke="#3A4252" stroke-width="2"/>
-<rect x="34" y="56" width="359" height="22" fill="#3B82F6"/>
-<rect x="34" y="56" width="359" height="4" fill="#93C5FD"/>
-<rect x="34" y="75" width="359" height="3" fill="#000000" opacity="0.28"/>
-<rect x="392" y="56" width="2" height="22" fill="#0B0E14"/>
-<rect x="393" y="56" width="129" height="22" fill="#06B6D4"/>
-<rect x="393" y="56" width="129" height="4" fill="#67E8F9"/>
-<rect x="393" y="75" width="129" height="3" fill="#000000" opacity="0.28"/>
-<rect x="521" y="56" width="2" height="22" fill="#0B0E14"/>
-<rect x="522" y="56" width="116" height="22" fill="#F97316"/>
-<rect x="522" y="56" width="116" height="4" fill="#FDBA74"/>
-<rect x="522" y="75" width="116" height="3" fill="#000000" opacity="0.28"/>
+<rect x="34" y="56" width="361" height="22" fill="#3B82F6"/>
+<rect x="34" y="56" width="361" height="4" fill="#93C5FD"/>
+<rect x="34" y="75" width="361" height="3" fill="#000000" opacity="0.28"/>
+<rect x="394" y="56" width="2" height="22" fill="#0B0E14"/>
+<rect x="395" y="56" width="128" height="22" fill="#06B6D4"/>
+<rect x="395" y="56" width="128" height="4" fill="#67E8F9"/>
+<rect x="395" y="75" width="128" height="3" fill="#000000" opacity="0.28"/>
+<rect x="522" y="56" width="2" height="22" fill="#0B0E14"/>
+<rect x="523" y="56" width="115" height="22" fill="#F97316"/>
+<rect x="523" y="56" width="115" height="4" fill="#FDBA74"/>
+<rect x="523" y="75" width="115" height="3" fill="#000000" opacity="0.28"/>
 <rect x="637" y="56" width="2" height="22" fill="#0B0E14"/>
 <rect x="638" y="56" width="65" height="22" fill="#D97706"/>
 <rect x="638" y="56" width="65" height="4" fill="#FCD34D"/>
@@ -235,7 +235,7 @@
 <rect x="52" y="118" width="3" height="3" fill="#585E6B"/>
 <rect x="55" y="118" width="3" height="3" fill="#585E6B"/>
 <text x="66" y="112" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#FFFFFF">Python</text>
-<text x="404" y="112" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#93C5FD">45.4%</text>
+<text x="404" y="112" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#93C5FD">45.6%</text>
 <rect x="66" y="117" width="338" height="5" fill="#181F2C"/>
 <rect x="66" y="117" width="338" height="5" fill="#3B82F6"/>
 <rect x="66" y="117" width="338" height="2" fill="#93C5FD" opacity="0.8"/>
@@ -279,8 +279,8 @@
 <text x="478" y="112" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#FFFFFF">Dart</text>
 <text x="816" y="112" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#67E8F9">16.2%</text>
 <rect x="478" y="117" width="338" height="5" fill="#181F2C"/>
-<rect x="478" y="117" width="120" height="5" fill="#06B6D4"/>
-<rect x="478" y="117" width="120" height="2" fill="#67E8F9" opacity="0.8"/>
+<rect x="478" y="117" width="119" height="5" fill="#06B6D4"/>
+<rect x="478" y="117" width="119" height="2" fill="#67E8F9" opacity="0.8"/>
 <rect x="34" y="134" width="380" height="28" fill="#0B0E14" opacity="0.72" stroke="#232B3A" stroke-width="1"/>
 <rect x="40" y="139" width="3" height="3" fill="#585E6B"/>
 <rect x="43" y="139" width="3" height="3" fill="#585E6B"/>
@@ -319,10 +319,10 @@
 <rect x="52" y="154" width="3" height="3" fill="#585E6B"/>
 <rect x="55" y="154" width="3" height="3" fill="#585E6B"/>
 <text x="66" y="148" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#FFFFFF">HTML</text>
-<text x="404" y="148" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#FDBA74">14.6%</text>
+<text x="404" y="148" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#FDBA74">14.5%</text>
 <rect x="66" y="153" width="338" height="5" fill="#181F2C"/>
-<rect x="66" y="153" width="108" height="5" fill="#F97316"/>
-<rect x="66" y="153" width="108" height="2" fill="#FDBA74" opacity="0.8"/>
+<rect x="66" y="153" width="107" height="5" fill="#F97316"/>
+<rect x="66" y="153" width="107" height="2" fill="#FDBA74" opacity="0.8"/>
 <rect x="446" y="134" width="380" height="28" fill="#0B0E14" opacity="0.72" stroke="#232B3A" stroke-width="1"/>
 <rect x="452" y="139" width="3" height="3" fill="#585E6B"/>
 <rect x="455" y="139" width="3" height="3" fill="#585E6B"/>
@@ -363,8 +363,8 @@
 <text x="478" y="148" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#FFFFFF">Jupyter Notebook</text>
 <text x="816" y="148" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#FCD34D">8.2%</text>
 <rect x="478" y="153" width="338" height="5" fill="#181F2C"/>
-<rect x="478" y="153" width="61" height="5" fill="#D97706"/>
-<rect x="478" y="153" width="61" height="2" fill="#FCD34D" opacity="0.8"/>
+<rect x="478" y="153" width="60" height="5" fill="#D97706"/>
+<rect x="478" y="153" width="60" height="2" fill="#FCD34D" opacity="0.8"/>
 <rect x="34" y="170" width="380" height="28" fill="#0B0E14" opacity="0.72" stroke="#232B3A" stroke-width="1"/>
 <rect x="40" y="175" width="3" height="3" fill="#585E6B"/>
 <rect x="43" y="175" width="3" height="3" fill="#585E6B"/>
