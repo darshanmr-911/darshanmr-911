@@ -1,15 +1,28 @@
 name: Update Minecraft Stats SVGs
 
+# Publishes Player Scoreboard & Top Languages SVGs to dedicated output branch
+# `minecraft-stats-output` so PR-protected `main` is never pushed to directly.
+#
+# Private contributions limitation:
+#   GitHub's default GITHUB_TOKEN only includes public contributions in the
+#   contributionCalendar GraphQL query. To include private contributions,
+#   enable "Include private contributions on my profile" in GitHub Settings ->
+#   Profile, or add a PAT (scope: read:user) as secret STATS_TOKEN.
+
 'on':
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 */6 * * *"
   workflow_dispatch:
   push:
     branches:
       - main
-    paths-ignore:
-      - "assets/minecraft-stats.svg"
-      - "assets/minecraft-languages.svg"
+    paths:
+      - "scripts/generate_minecraft_stats.py"
+      - ".github/workflows/minecraft-stats.yml"
+
+concurrency:
+  group: publish-minecraft-stats
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -18,7 +31,7 @@ jobs:
   update-stats:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout main
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -28,18 +41,53 @@ jobs:
 
       - name: Generate Minecraft stats & languages SVGs
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
           GITHUB_USER: ${{ github.repository_owner }}
-        run: python3 scripts/generate_minecraft_stats.py
-
-      - name: Commit updated SVGs if changed
         run: |
-          if git diff --quiet assets/minecraft-stats.svg assets/minecraft-languages.svg; then
-            echo "No changes to Minecraft stats SVGs."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/minecraft-stats.svg assets/minecraft-languages.svg
-          git commit -m "chore: update Minecraft stats SVGs [skip ci]"
-          git push
+          python3 scripts/generate_minecraft_stats.py \
+            --username "${GITHUB_USER}" \
+            --output-dir "_out_stats" \
+            --require-token
+
+      - name: Publish SVGs to minecraft-stats-output
+        env:
+          BRANCH: minecraft-stats-output
+        run: |
+          set -euo pipefail
+          WT="/tmp/publish-stats"
+          for attempt in 1 2 3; do
+            rm -rf "$WT"
+            git worktree prune
+            git fetch origin "${BRANCH}"
+            git worktree add -B "${BRANCH}" "$WT" "origin/${BRANCH}"
+            cp "_out_stats/minecraft-stats.svg" "$WT/minecraft-stats.svg"
+            cp "_out_stats/minecraft-languages.svg" "$WT/minecraft-languages.svg"
+
+            cd "$WT"
+            if [ -z "$(git status --porcelain)" ]; then
+              echo "No changes to publish to ${BRANCH}."
+              cd - >/dev/null
+              git worktree remove "$WT"
+              exit 0
+            fi
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add minecraft-stats.svg minecraft-languages.svg
+            git commit -m "chore: update Minecraft stats & languages SVGs [skip ci]"
+
+            if git push origin "${BRANCH}"; then
+              echo "Published SVGs to ${BRANCH} on attempt ${attempt}."
+              cd - >/dev/null
+              git worktree remove "$WT"
+              exit 0
+            fi
+
+            echo "::warning::Push conflict on ${BRANCH} (attempt ${attempt}/3); retrying..."
+            cd - >/dev/null
+            git worktree remove --force "$WT" || true
+            sleep $((attempt * 3))
+          done
+
+          echo "::error::Failed to push to ${BRANCH} after 3 attempts."
+          exit 1
