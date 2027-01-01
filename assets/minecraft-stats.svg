@@ -307,7 +307,7 @@
 <rect x="314" y="174" width="3" height="2" fill="#323C4E"/>
 <rect x="324" y="174" width="3" height="2" fill="#323C4E"/>
 <rect x="334" y="174" width="3" height="2" fill="#323C4E"/>
-<text x="406" y="178" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="13" font-weight="bold" fill="#E6EDF3">4</text>
+<text x="406" y="178" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="13" font-weight="bold" fill="#E6EDF3">5</text>
 <text x="44" y="198" font-family="'Courier New', 'Lucida Console', monospace" font-size="10" font-weight="bold" fill="#80FF20">RANK: DIAMOND TIER</text>
 <text x="406" y="198" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="10" font-weight="bold" fill="#4AEDD9">XP READY</text>
 <rect x="44" y="203" width="362" height="10" fill="#1E251F" stroke="#000000" stroke-width="1"/>
@@ -344,7 +344,7 @@
 <rect x="452" y="83" width="366" height="2" fill="#232B3A"/>
 <rect x="571" y="96" width="2" height="110" fill="#232B3A"/>
 <rect x="699" y="96" width="2" height="110" fill="#232B3A"/>
-<text x="506" y="136" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="24" font-weight="bold" fill="#4AEDD9">1,128</text>
+<text x="506" y="136" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="24" font-weight="bold" fill="#4AEDD9">1,134</text>
 <text x="506" y="162" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="11" font-weight="bold" fill="#FFFFFF">Total Mining</text>
 <text x="506" y="182" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="8.5" font-weight="bold" fill="#8B949E">Aug 29, 2023 - Present</text>
 </g>
@@ -367,9 +367,9 @@
 <rect x="629" y="102" width="4" height="4" fill="#C93B00"/>
 <rect x="633" y="102" width="4" height="4" fill="#FF7700"/>
 <rect x="637" y="102" width="4" height="4" fill="#C93B00"/></g>
-<text x="635" y="139" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="25" font-weight="bold" fill="#FFFFFF">10</text>
+<text x="635" y="139" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="25" font-weight="bold" fill="#FFFFFF">11</text>
 <text x="635" y="182" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="11" font-weight="bold" fill="#55FF55">Current Streak</text>
-<text x="635" y="198" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="9" font-weight="bold" fill="#A8B3C2">Dec 19 - Dec 28</text>
+<text x="635" y="198" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="9" font-weight="bold" fill="#A8B3C2">Dec 19 - Dec 29</text>
 <text x="766" y="136" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="24" font-weight="bold" fill="#FFFF55">26</text>
 <text x="766" y="162" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="11" font-weight="bold" fill="#FFFFFF">Longest Streak</text>
 <text x="766" y="182" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="9" font-weight="bold" fill="#8B949E">Apr 14 - May 9</text>
