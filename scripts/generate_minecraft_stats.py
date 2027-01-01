@@ -3,14 +3,18 @@
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
 import math
 import os
 import random
 import re
+import sys
+import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -36,16 +40,6 @@ LANG_COLORS = {
     "Other": ("#64748B", "#CBD5E1"),
 }
 
-FALLBACK_STREAK = {
-    "total": "1,113",
-    "total_range": "Aug 29, 2023 - Present",
-    "current": "10",
-    "current_range": "Dec 19 - Dec 28",
-    "longest": "26",
-    "longest_range": "Apr 14 - May 9",
-}
-
-
 def xml_escape(text: str) -> str:
     return (
         str(text)
@@ -56,62 +50,127 @@ def xml_escape(text: str) -> str:
     )
 
 
-def http_get(url: str, accept: str = "application/vnd.github+json") -> tuple[bytes, dict]:
+def _format_reset_ts(reset_header: str | None) -> str:
+    if not reset_header or not reset_header.isdigit():
+        return "unknown"
+    try:
+        return dt.datetime.fromtimestamp(int(reset_header), tz=dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    except (ValueError, OSError):
+        return reset_header
+
+
+def http_request(
+    url: str,
+    *,
+    token: str = "",
+    accept: str = "application/vnd.github+json",
+    method: str = "GET",
+    body: bytes | None = None,
+    max_retries: int = 3,
+) -> tuple[bytes, dict[str, str]]:
     headers = {"User-Agent": "minecraft-readme-stats", "Accept": accept}
-    if GITHUB_TOKEN and "api.github.com" in url:
-        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.read(), {k.lower(): v for k, v in resp.headers.items()}
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+    if token and "api.github.com" in url:
+        headers["Authorization"] = f"Bearer {token}"
+
+    last_exc: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        req = urllib.request.Request(url, data=body, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+                return resp.read(), resp_headers
+        except urllib.error.HTTPError as exc:
+            err_headers = {k.lower(): v for k, v in (exc.headers.items() if exc.headers else [])}
+            remaining = err_headers.get("x-ratelimit-remaining")
+            reset_at = _format_reset_ts(err_headers.get("x-ratelimit-reset"))
+            retry_after = err_headers.get("retry-after")
+
+            if exc.code == 401:
+                raise RuntimeError(
+                    f"GitHub authentication failed (HTTP 401) for {url}. "
+                    "Verify GITHUB_TOKEN or STATS_TOKEN is valid and not expired."
+                ) from exc
+
+            if exc.code in (403, 429):
+                if remaining == "0":
+                    raise RuntimeError(
+                        f"GitHub API rate limit exhausted (HTTP {exc.code}) for {url}; resets at {reset_at}."
+                    ) from exc
+                wait_s = int(retry_after) if (retry_after and retry_after.isdigit()) else 2 ** attempt
+                if attempt < max_retries and wait_s <= 60:
+                    print(
+                        f"[warn] HTTP {exc.code} (possible secondary rate limit) for {url}; "
+                        f"retrying in {wait_s}s ({attempt}/{max_retries})...",
+                        file=sys.stderr,
+                    )
+                    time.sleep(wait_s)
+                    last_exc = exc
+                    continue
+                raise RuntimeError(
+                    f"GitHub API forbidden/rate-limited (HTTP {exc.code}) for {url} "
+                    f"(remaining={remaining}, reset={reset_at})."
+                ) from exc
+
+            if 500 <= exc.code < 600 and attempt < max_retries:
+                wait_s = 2 ** attempt
+                print(
+                    f"[warn] Transient HTTP {exc.code} for {url}; retrying in {wait_s}s ({attempt}/{max_retries})...",
+                    file=sys.stderr,
+                )
+                time.sleep(wait_s)
+                last_exc = exc
+                continue
+            raise RuntimeError(f"HTTP {exc.code} error fetching {url}: {exc.reason}") from exc
+        except (urllib.error.URLError, TimeoutError) as exc:
+            last_exc = exc
+            if attempt < max_retries:
+                wait_s = 2 ** attempt
+                print(
+                    f"[warn] Network error fetching {url} ({exc}); retrying in {wait_s}s ({attempt}/{max_retries})...",
+                    file=sys.stderr,
+                )
+                time.sleep(wait_s)
+                continue
+            raise RuntimeError(f"Network error fetching {url} after {max_retries} attempts: {exc}") from exc
+
+    raise RuntimeError(f"Failed fetching {url}: {last_exc}")
 
 
-def fetch_github_json(url: str) -> tuple[object, dict]:
-    raw, headers = http_get(url)
+def http_get(url: str, accept: str = "application/vnd.github+json", token: str = "") -> tuple[bytes, dict]:
+    eff_token = token if token else GITHUB_TOKEN
+    return http_request(url, token=eff_token, accept=accept)
+
+
+def fetch_github_json(url: str, token: str = "") -> tuple[object, dict]:
+    raw, headers = http_get(url, token=token)
     return json.loads(raw.decode("utf-8")), headers
 
 
-def fetch_graphql_contributions(user: str, created_year: int) -> dict | None:
-    if not GITHUB_TOKEN:
-        return None
-    today = dt.date.today()
-    days: list[tuple[dt.date, int]] = []
-    total_all = 0
-    for year in range(created_year, today.year + 1):
-        frm = f"{year}-01-01T00:00:00Z"
-        to = f"{year}-12-31T23:59:59Z"
-        query = (
-            "query($login:String!,$from:DateTime!,$to:DateTime!){"
-            "user(login:$login){contributionsCollection(from:$from,to:$to){"
-            "contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}"
-        )
-        payload = json.dumps(
-            {"query": query, "variables": {"login": user, "from": frm, "to": to}}
-        ).encode("utf-8")
-        req = urllib.request.Request(
-            "https://api.github.com/graphql",
-            data=payload,
-            headers={
-                "Authorization": f"Bearer {GITHUB_TOKEN}",
-                "User-Agent": "minecraft-readme-stats",
-                "Content-Type": "application/json",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        if "errors" in data or not data.get("data", {}).get("user"):
-            return None
-        cal = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-        total_all += cal["totalContributions"]
-        for week in cal["weeks"]:
-            for d in week["contributionDays"]:
-                date_obj = dt.date.fromisoformat(d["date"])
-                if date_obj <= today:
-                    days.append((date_obj, d["contributionCount"]))
+def fetch_all_owned_repos(user: str, token: str) -> tuple[list[dict], dict[str, str]]:
+    all_repos: list[dict] = []
+    last_headers: dict[str, str] = {}
+    page = 1
+    while True:
+        url = f"https://api.github.com/users/{user}/repos?per_page=100&type=owner&page={page}"
+        batch, headers = fetch_github_json(url, token=token)
+        if not isinstance(batch, list):
+            raise RuntimeError(f"Unexpected repos payload type for page {page}: {type(batch).__name__}")
+        last_headers = headers
+        all_repos.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+        if page > 20:
+            break
+    return all_repos, last_headers
 
+
+def _compute_streak_summary(days: list[tuple[dt.date, int]], total_all: int, today: dt.date) -> dict[str, str]:
     if not days:
-        return None
-    days.sort(key=lambda x: x[0])
+        raise RuntimeError("No contribution days available to compute streak metrics")
+    days_sorted = sorted(dict(days).items(), key=lambda x: x[0])
 
     def fmt_short(d: dt.date) -> str:
         return d.strftime("%b %-d")
@@ -119,15 +178,15 @@ def fetch_graphql_contributions(user: str, created_year: int) -> dict | None:
     def fmt_long(d: dt.date) -> str:
         return d.strftime("%b %-d, %Y")
 
-    first_active = next((d for d, c in days if c > 0), days[0][0])
+    active_dates = [d for d, c in days_sorted if c > 0]
+    first_active = active_dates[0] if active_dates else days_sorted[0][0]
 
-    # Longest streak
     best_len = 0
     best_start = best_end = None
     run_len = 0
     run_start = None
     prev_d = None
-    for d, c in days:
+    for d, c in days_sorted:
         if c > 0:
             if prev_d and (d - prev_d).days == 1 and run_len > 0:
                 run_len += 1
@@ -143,8 +202,7 @@ def fetch_graphql_contributions(user: str, created_year: int) -> dict | None:
             run_start = None
         prev_d = d
 
-    # Current streak (walk backward from today; allow today==0 if yesterday>0)
-    day_map = dict(days)
+    day_map = dict(days_sorted)
     cursor = today
     if day_map.get(cursor, 0) == 0 and day_map.get(cursor - dt.timedelta(days=1), 0) > 0:
         cursor = cursor - dt.timedelta(days=1)
@@ -165,65 +223,100 @@ def fetch_graphql_contributions(user: str, created_year: int) -> dict | None:
     }
 
 
-def fetch_streak_fallback(user: str) -> dict:
-    try:
-        raw, _ = http_get(
-            f"https://streak-stats.demolab.com/?user={user}",
-            accept="image/svg+xml,text/plain,*/*",
+def fetch_graphql_contributions(user: str, created_year: int, token: str) -> dict[str, str]:
+    if not token:
+        raise RuntimeError("GITHUB_TOKEN is required for GraphQL contribution queries")
+    today = dt.date.today()
+    days: list[tuple[dt.date, int]] = []
+    total_all = 0
+    query = (
+        "query($login:String!,$from:DateTime!,$to:DateTime!){"
+        "user(login:$login){contributionsCollection(from:$from,to:$to){"
+        "contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}"
+    )
+    for year in range(created_year, today.year + 1):
+        frm = f"{year}-01-01T00:00:00Z"
+        to = f"{year}-12-31T23:59:59Z"
+        payload = json.dumps(
+            {"query": query, "variables": {"login": user, "from": frm, "to": to}}
+        ).encode("utf-8")
+        raw, hdrs = http_request(
+            "https://api.github.com/graphql",
+            token=token,
+            accept="application/json",
+            method="POST",
+            body=payload,
         )
-        svg = raw.decode("utf-8", errors="replace")
-        # Extract non-empty text contents in order
-        texts = [re.sub(r"<[^>]+>", "", m).strip() for m in re.findall(r"<text[^>]*>(.*?)</text>", svg, re.S)]
-        texts = [t for t in texts if t]
-        # Expected tokens contain: total number, 'Total Contributions', total range,
-        # current number, 'Current Streak', current range, longest number, 'Longest Streak', longest range
-        def is_num(val: str) -> bool:
-            return bool(re.fullmatch(r"\d[\d,]*", val.strip()))
+        rem = hdrs.get("x-ratelimit-remaining")
+        if rem is not None and rem.isdigit() and int(rem) < 5:
+            print(f"[warn] GraphQL rate limit low (remaining={rem})", file=sys.stderr)
+        data = json.loads(raw.decode("utf-8"))
+        if data.get("errors"):
+            raise RuntimeError(f"GitHub GraphQL errors for {year}: {data['errors']}")
+        user_obj = (data.get("data") or {}).get("user")
+        if not user_obj:
+            raise RuntimeError(f"GitHub user '{user}' not found in GraphQL response for {year}")
+        cal = user_obj["contributionsCollection"]["contributionCalendar"]
+        total_all += int(cal["totalContributions"])
+        for week in cal["weeks"]:
+            for d in week["contributionDays"]:
+                date_obj = dt.date.fromisoformat(d["date"])
+                if date_obj <= today:
+                    days.append((date_obj, int(d["contributionCount"])))
 
-        t_val = t_rng = c_val = c_rng = l_val = l_rng = None
-        for i, t in enumerate(texts):
-            low = t.lower()
-            if "total contributions" in low:
-                if i > 0 and is_num(texts[i - 1]):
-                    t_val = texts[i - 1]
-                if i + 1 < len(texts):
-                    t_rng = texts[i + 1]
-            elif "current streak" in low:
-                if i + 1 < len(texts) and is_num(texts[i + 1]):
-                    c_val = texts[i + 1]
-                    if i + 2 < len(texts):
-                        c_rng = texts[i + 2]
-                elif i + 2 < len(texts) and is_num(texts[i + 2]):
-                    c_rng = texts[i + 1]
-                    c_val = texts[i + 2]
-            elif "longest streak" in low:
-                if i > 0 and is_num(texts[i - 1]):
-                    l_val = texts[i - 1]
-                if i + 1 < len(texts):
-                    l_rng = texts[i + 1]
-
-        if t_val and c_val and l_val:
-            return {
-                "total": t_val,
-                "total_range": t_rng or FALLBACK_STREAK["total_range"],
-                "current": c_val,
-                "current_range": c_rng or FALLBACK_STREAK["current_range"],
-                "longest": l_val,
-                "longest_range": l_rng or FALLBACK_STREAK["longest_range"],
-            }
-    except Exception as exc:
-        print(f"[warn] streak fallback fetch failed: {exc}")
-    return dict(FALLBACK_STREAK)
+    return _compute_streak_summary(days, total_all, today)
 
 
-def fetch_stats(user: str) -> dict:
-    profile, _ = fetch_github_json(f"https://api.github.com/users/{user}")
-    repos, headers = fetch_github_json(f"https://api.github.com/users/{user}/repos?per_page=100&type=owner")
-    assert isinstance(profile, dict) and isinstance(repos, list)
+def fetch_public_html_contributions(user: str, created_year: int) -> dict[str, str]:
+    """Live public GitHub contributions parser for unauthenticated local runs (never hardcoded)."""
+    today = dt.date.today()
+    days_map: dict[dt.date, int] = {}
+    for year in range(created_year, today.year + 1):
+        url = f"https://github.com/users/{user}/contributions?from={year}-01-01&to={year}-12-31"
+        raw, _ = http_request(url, accept="text/html")
+        html = raw.decode("utf-8", errors="replace")
+        id_to_date: dict[str, str] = {}
+        for m in re.finditer(r"<td\b([^>]+)>", html):
+            attrs = m.group(1)
+            dm = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', attrs)
+            im = re.search(r'id="(contribution-day-component-[^"]+)"', attrs)
+            if dm and im:
+                id_to_date[im.group(1)] = dm.group(1)
+        if not id_to_date:
+            raise RuntimeError(f"No contribution calendar cells found in public HTML for {year}")
+        for cid, tip in re.findall(
+            r'<tool-tip[^>]*for="(contribution-day-component-[^"]+)"[^>]*>([^<]+)</tool-tip>',
+            html,
+        ):
+            iso = id_to_date.get(cid)
+            if not iso:
+                continue
+            d_obj = dt.date.fromisoformat(iso)
+            if d_obj > today:
+                continue
+            cm = re.search(r"([\d,]+)\s+contribution", tip)
+            days_map[d_obj] = int(cm.group(1).replace(",", "")) if cm else 0
+    if not days_map:
+        raise RuntimeError(f"No live contribution data parsed from public GitHub HTML for {user}")
+    days = sorted(days_map.items(), key=lambda x: x[0])
+    total_all = sum(c for _, c in days)
+    return _compute_streak_summary(days, total_all, today)
+
+
+def fetch_stats(user: str, token: str = "", require_token: bool = False) -> dict:
+    if require_token and not token:
+        raise RuntimeError("GITHUB_TOKEN is required (--require-token) but is missing.")
+
+    profile, _ = fetch_github_json(f"https://api.github.com/users/{user}", token=token)
+    repos, headers = fetch_all_owned_repos(user, token=token)
+    if not isinstance(profile, dict):
+        raise RuntimeError("Unexpected GitHub user profile payload")
 
     public_repos = int(profile.get("public_repos", len(repos)))
     followers = int(profile.get("followers", 0))
-    created_at = str(profile.get("created_at", "2023-01-01T00:00:00Z"))
+    created_at = str(profile.get("created_at", ""))
+    if not re.match(r"^\d{4}-", created_at):
+        raise RuntimeError(f"Missing or invalid created_at for '{user}': {created_at!r}")
     created_year = int(created_at[:4])
     stars = sum(int(r.get("stargazers_count", 0)) for r in repos)
     forks = sum(int(r.get("forks_count", 0)) for r in repos)
@@ -234,45 +327,42 @@ def fetch_stats(user: str) -> dict:
     # Language bytes across non-fork owned repos (respect rate limit)
     lang_bytes: dict[str, int] = {}
     used_bytes = False
-    if remaining >= len(owned_repos) + 5 or GITHUB_TOKEN:
-        try:
-            for r in owned_repos:
-                l_url = r.get("languages_url")
-                if not l_url:
-                    continue
-                ldata, lhdr = fetch_github_json(l_url)
-                if isinstance(ldata, dict):
-                    for lang, b in ldata.items():
-                        lang_bytes[lang] = lang_bytes.get(lang, 0) + int(b)
-                rem = int(lhdr.get("x-ratelimit-remaining", "10") or "10")
-                if rem < 3:
-                    break
-            if lang_bytes:
-                used_bytes = True
-        except Exception as exc:
-            print(f"[warn] language byte aggregation stopped early: {exc}")
+    if remaining >= len(owned_repos) + 5 or token:
+        for r in owned_repos:
+            l_url = r.get("languages_url")
+            if not l_url:
+                continue
+            ldata, lhdr = fetch_github_json(l_url, token=token)
+            if isinstance(ldata, dict):
+                for lang, b in ldata.items():
+                    lang_bytes[lang] = lang_bytes.get(lang, 0) + int(b)
+            rem = int(lhdr.get("x-ratelimit-remaining", "10") or "10")
+            if rem < 3 and not token:
+                print("[warn] Stopping unauthenticated language byte fetch near rate limit", file=sys.stderr)
+                break
+        if lang_bytes:
+            used_bytes = True
 
     if not used_bytes:
+        if require_token:
+            raise RuntimeError("Failed to retrieve repository language byte counts from GitHub API.")
         lang_bytes = {}
         for r in owned_repos:
             lang = r.get("language")
             if lang:
                 lang_bytes[lang] = lang_bytes.get(lang, 0) + 1
+        if not lang_bytes:
+            raise RuntimeError("No repository language data available from GitHub API.")
 
     sorted_langs = sorted(lang_bytes.items(), key=lambda x: -x[1])
     total_lang = sum(v for _, v in sorted_langs) or 1
-    top_6 = []
-    for name, val in sorted_langs[:6]:
-        top_6.append((name, (val / total_lang) * 100.0))
+    top_6 = [(name, (val / total_lang) * 100.0) for name, val in sorted_langs[:6]]
     other_pct = sum((val / total_lang) * 100.0 for _, val in sorted_langs[6:])
 
-    streak = None
-    try:
-        streak = fetch_graphql_contributions(user, created_year)
-    except Exception as exc:
-        print(f"[warn] graphql contributions failed: {exc}")
-    if not streak:
-        streak = fetch_streak_fallback(user)
+    if token:
+        streak = fetch_graphql_contributions(user, created_year, token)
+    else:
+        streak = fetch_public_html_contributions(user, created_year)
 
     return {
         "user": user,
@@ -996,25 +1086,46 @@ def build_mining_game_svg(grid: list[list[tuple[str, int]]], user: str) -> str:
     return "\n".join(parts)
 
 
-def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    stats = fetch_stats(GITHUB_USER)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate Minecraft-themed GitHub stats & top languages SVGs.")
+    parser.add_argument("--username", default=os.environ.get("GITHUB_USER", GITHUB_USER))
+    parser.add_argument("--output-dir", type=Path, default=OUT_DIR)
+    parser.add_argument(
+        "--require-token",
+        action="store_true",
+        help="Require GITHUB_TOKEN and strictly use GitHub GraphQL API (fail loudly on errors).",
+    )
+    args = parser.parse_args(argv)
+
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    try:
+        stats = fetch_stats(args.username, token=token, require_token=args.require_token)
+    except Exception as exc:
+        print(f"[error] Failed to fetch live GitHub stats for '{args.username}': {exc}", file=sys.stderr)
+        print("[info] No SVG files were overwritten.", file=sys.stderr)
+        return 1
+
+    stats_svg = build_stats_svg(stats)
+    langs_svg = build_languages_svg(stats)
+    ET.fromstring(stats_svg)
+    ET.fromstring(langs_svg)
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    stats_path = args.output_dir / "minecraft-stats.svg"
+    langs_path = args.output_dir / "minecraft-languages.svg"
+    stats_path.write_text(stats_svg, encoding="utf-8")
+    langs_path.write_text(langs_svg, encoding="utf-8")
+
     print(
         f"Fetched stats for {stats['user']}: repos={stats['public_repos']} stars={stats['stars']} "
         f"forks={stats['forks']} followers={stats['followers']} langs_mode={stats['langs_mode']} "
         f"streak={stats['streak']}"
     )
     print("Top languages:", [(n, round(p, 1)) for n, p in stats["top_langs"]])
-
-    stats_path = OUT_DIR / "minecraft-stats.svg"
-    langs_path = OUT_DIR / "minecraft-languages.svg"
-    stats_svg = build_stats_svg(stats)
-    langs_svg = build_languages_svg(stats)
-    stats_path.write_text(stats_svg, encoding="utf-8")
-    langs_path.write_text(langs_svg, encoding="utf-8")
     print(f"Wrote {stats_path} ({len(stats_svg):,} bytes)")
     print(f"Wrote {langs_path} ({len(langs_svg):,} bytes)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
