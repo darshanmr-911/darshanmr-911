@@ -1,18 +1,28 @@
 name: Update Minecraft Mining Graph
 
-# Runs daily at midnight IST (18:30 UTC) and supports manual execution.
+# Publishes Deep Ore Mine SVG to dedicated output branch
+# `minecraft-mining-output` so PR-protected `main` is never pushed to directly.
 #
 # Private contributions limitation:
 #   GitHub's default GITHUB_TOKEN only includes public contributions in the
 #   contributionCalendar GraphQL query. To include private contributions,
-#   either enable "Include private contributions on my profile" in GitHub
-#   Settings -> Profile, or add a personal access token (scope: read:user)
-#   as a repository secret named STATS_TOKEN.
+#   enable "Include private contributions on my profile" in GitHub Settings ->
+#   Profile, or add a PAT (scope: read:user) as secret STATS_TOKEN.
 
 'on':
   schedule:
-    - cron: "30 18 * * *"
+    - cron: "15 */6 * * *"
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/generate_mining_graph.py"
+      - ".github/workflows/update-mining-graph.yml"
+
+concurrency:
+  group: publish-minecraft-mining
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -21,7 +31,7 @@ jobs:
   update-mining-graph:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout main
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -36,16 +46,47 @@ jobs:
         run: |
           python3 scripts/generate_mining_graph.py \
             --username "${GITHUB_USER}" \
-            --output "assets/minecraft-mining-game.svg"
+            --output "_out_mining/minecraft-mining-game.svg" \
+            --require-token
 
-      - name: Commit updated SVG if changed
+      - name: Publish SVG to minecraft-mining-output
+        env:
+          BRANCH: minecraft-mining-output
         run: |
-          if git diff --quiet assets/minecraft-mining-game.svg; then
-            echo "No changes to assets/minecraft-mining-game.svg."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/minecraft-mining-game.svg
-          git commit -m "chore: update dynamic mining world SVG [skip ci]"
-          git push
+          set -euo pipefail
+          WT="/tmp/publish-mining"
+          for attempt in 1 2 3; do
+            rm -rf "$WT"
+            git worktree prune
+            git fetch origin "${BRANCH}"
+            git worktree add -B "${BRANCH}" "$WT" "origin/${BRANCH}"
+            cp "_out_mining/minecraft-mining-game.svg" "$WT/minecraft-mining-game.svg"
+
+            cd "$WT"
+            if [ -z "$(git status --porcelain)" ]; then
+              echo "No changes to publish to ${BRANCH}."
+              cd - >/dev/null
+              git worktree remove "$WT"
+              exit 0
+            fi
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add minecraft-mining-game.svg
+            git commit -m "chore: update dynamic mining world SVG [skip ci]"
+
+            if git push origin "${BRANCH}"; then
+              echo "Published SVG to ${BRANCH} on attempt ${attempt}."
+              cd - >/dev/null
+              git worktree remove "$WT"
+              exit 0
+            fi
+
+            echo "::warning::Push conflict on ${BRANCH} (attempt ${attempt}/3); retrying..."
+            cd - >/dev/null
+            git worktree remove --force "$WT" || true
+            sleep $((attempt * 3))
+          done
+
+          echo "::error::Failed to push to ${BRANCH} after 3 attempts."
+          exit 1
