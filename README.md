@@ -64,13 +64,13 @@
 ## 📊 Player Scoreboard
 
 <div align="center">
-  <img src="./assets/minecraft-stats.svg" width="100%" alt="Minecraft-themed GitHub Stats and Streak for darshanmr-911"/>
+  <img src="https://raw.githubusercontent.com/darshanmr-911/darshanmr-911/minecraft-stats-output/minecraft-stats.svg" width="100%" alt="Minecraft-themed GitHub Stats and Streak for darshanmr-911"/>
 </div>
 
 <br>
 
 <div align="center">
-  <img src="./assets/minecraft-languages.svg" width="100%" alt="Minecraft-themed Top Languages Ore Veins for darshanmr-911"/>
+  <img src="https://raw.githubusercontent.com/darshanmr-911/darshanmr-911/minecraft-stats-output/minecraft-languages.svg" width="100%" alt="Minecraft-themed Top Languages Ore Veins for darshanmr-911"/>
 </div>
 
 ---
@@ -79,7 +79,7 @@
 
 <div align="center">
   <img
-    src="./assets/minecraft-mining-game.svg"
+    src="https://raw.githubusercontent.com/darshanmr-911/darshanmr-911/minecraft-mining-output/minecraft-mining-game.svg"
     width="100%"
     alt="Darshan's Dynamic Contribution Mining World"
   />
