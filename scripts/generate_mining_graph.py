@@ -27,6 +27,7 @@ import os
 import random
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -321,6 +322,94 @@ def slice_last_365_days(raw_days: list[tuple[dt.date, int]], end_date: dt.date |
     return [(start + dt.timedelta(days=i), dedup.get(start + dt.timedelta(days=i), 0)) for i in range(365)]
 
 
+def _format_reset_ts(reset_header: str | None) -> str:
+    if not reset_header or not reset_header.isdigit():
+        return "unknown"
+    try:
+        return dt.datetime.fromtimestamp(int(reset_header), tz=dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    except (ValueError, OSError):
+        return reset_header
+
+
+def http_request(
+    url: str,
+    *,
+    token: str = "",
+    accept: str = "application/json",
+    method: str = "GET",
+    body: bytes | None = None,
+    max_retries: int = 3,
+) -> tuple[bytes, dict[str, str]]:
+    headers = {"User-Agent": "minecraft-mining-graph", "Accept": accept}
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+    if token and "api.github.com" in url:
+        headers["Authorization"] = f"Bearer {token}"
+
+    last_exc: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        req = urllib.request.Request(url, data=body, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+                return resp.read(), resp_headers
+        except urllib.error.HTTPError as exc:
+            err_headers = {k.lower(): v for k, v in (exc.headers.items() if exc.headers else [])}
+            remaining = err_headers.get("x-ratelimit-remaining")
+            reset_at = _format_reset_ts(err_headers.get("x-ratelimit-reset"))
+            retry_after = err_headers.get("retry-after")
+
+            if exc.code == 401:
+                raise RuntimeError(
+                    f"GitHub authentication failed (HTTP 401) for {url}. "
+                    "Verify GITHUB_TOKEN or STATS_TOKEN is valid and not expired."
+                ) from exc
+
+            if exc.code in (403, 429):
+                if remaining == "0":
+                    raise RuntimeError(
+                        f"GitHub API rate limit exhausted (HTTP {exc.code}) for {url}; resets at {reset_at}."
+                    ) from exc
+                wait_s = int(retry_after) if (retry_after and retry_after.isdigit()) else 2 ** attempt
+                if attempt < max_retries and wait_s <= 60:
+                    print(
+                        f"[warn] HTTP {exc.code} (possible secondary rate limit) for {url}; "
+                        f"retrying in {wait_s}s ({attempt}/{max_retries})...",
+                        file=sys.stderr,
+                    )
+                    time.sleep(wait_s)
+                    last_exc = exc
+                    continue
+                raise RuntimeError(
+                    f"GitHub API forbidden/rate-limited (HTTP {exc.code}) for {url} "
+                    f"(remaining={remaining}, reset={reset_at})."
+                ) from exc
+
+            if 500 <= exc.code < 600 and attempt < max_retries:
+                wait_s = 2 ** attempt
+                print(
+                    f"[warn] Transient HTTP {exc.code} for {url}; retrying in {wait_s}s ({attempt}/{max_retries})...",
+                    file=sys.stderr,
+                )
+                time.sleep(wait_s)
+                last_exc = exc
+                continue
+            raise RuntimeError(f"HTTP {exc.code} error fetching {url}: {exc.reason}") from exc
+        except (urllib.error.URLError, TimeoutError) as exc:
+            last_exc = exc
+            if attempt < max_retries:
+                wait_s = 2 ** attempt
+                print(
+                    f"[warn] Network error fetching {url} ({exc}); retrying in {wait_s}s ({attempt}/{max_retries})...",
+                    file=sys.stderr,
+                )
+                time.sleep(wait_s)
+                continue
+            raise RuntimeError(f"Network error fetching {url} after {max_retries} attempts: {exc}") from exc
+
+    raise RuntimeError(f"Failed fetching {url}: {last_exc}")
+
+
 def fetch_contributions_graphql(username: str, token: str) -> list[tuple[dt.date, int]]:
     """Fetch last 365 days of exact daily contributions via GitHub GraphQL API."""
     today = dt.date.today()
@@ -342,22 +431,17 @@ def fetch_contributions_graphql(username: str, token: str) -> list[tuple[dt.date
             },
         }
     ).encode("utf-8")
-    req = urllib.request.Request(
+    raw, hdrs = http_request(
         "https://api.github.com/graphql",
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "User-Agent": "minecraft-mining-graph",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
+        token=token,
+        accept="application/json",
         method="POST",
+        body=payload,
     )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        rem = resp.headers.get("X-RateLimit-Remaining")
-        if rem is not None and rem.isdigit() and int(rem) < 2:
-            print(f"[warn] GitHub GraphQL rate limit nearly exhausted (remaining={rem})", file=sys.stderr)
-        data = json.loads(resp.read().decode("utf-8"))
+    rem = hdrs.get("x-ratelimit-remaining")
+    if rem is not None and rem.isdigit() and int(rem) < 5:
+        print(f"[warn] GitHub GraphQL rate limit nearly exhausted (remaining={rem})", file=sys.stderr)
+    data = json.loads(raw.decode("utf-8"))
 
     if data.get("errors"):
         raise RuntimeError(f"GitHub GraphQL errors: {data['errors']}")
@@ -377,12 +461,11 @@ def fetch_contributions_graphql(username: str, token: str) -> list[tuple[dt.date
 
 def fetch_contributions_public_html(username: str) -> list[tuple[dt.date, int]]:
     """Fallback for unauthenticated local runs using GitHub's public contributions fragment."""
-    req = urllib.request.Request(
+    raw, _ = http_request(
         f"https://github.com/users/{username}/contributions",
-        headers={"User-Agent": "minecraft-mining-graph", "Accept": "text/html"},
+        accept="text/html",
     )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        html = resp.read().decode("utf-8", errors="replace")
+    html = raw.decode("utf-8", errors="replace")
 
     id_to_date: dict[str, str] = {}
     for m in re.finditer(r"<td\b([^>]+)>", html):
@@ -413,16 +496,13 @@ def fetch_contributions_public_html(username: str) -> list[tuple[dt.date, int]]:
     return slice_last_365_days(days)
 
 
-def fetch_contributions(username: str, token: str) -> tuple[list[tuple[dt.date, int]], str]:
-    """Fetch 365-day contribution data with graceful fallback and strict non-empty validation."""
+def fetch_contributions(username: str, token: str, require_token: bool = False) -> tuple[list[tuple[dt.date, int]], str]:
+    """Fetch 365-day contribution data with strict CI enforcement and graceful local fallback."""
+    if require_token and not token:
+        raise RuntimeError("GITHUB_TOKEN is required (--require-token) but is missing.")
     if token:
-        try:
-            days = fetch_contributions_graphql(username, token)
-            return days, "graphql"
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError, KeyError, ValueError) as exc:
-            print(f"[warn] GraphQL fetch failed ({exc}); attempting public HTML fallback...", file=sys.stderr)
-    days = fetch_contributions_public_html(username)
-    return days, "public-html"
+        return fetch_contributions_graphql(username, token), "graphql"
+    return fetch_contributions_public_html(username), "public-html"
 
 
 # ==============================================================================
@@ -1193,19 +1273,24 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate Minecraft-inspired contribution mining graph SVG.")
     parser.add_argument("--username", default=os.environ.get("GITHUB_USER", DEFAULT_USER))
     parser.add_argument("--output", type=Path, default=DEFAULT_OUT)
+    parser.add_argument(
+        "--require-token",
+        action="store_true",
+        help="Require GITHUB_TOKEN and strictly use GitHub GraphQL API (fail loudly on errors).",
+    )
     args = parser.parse_args(argv)
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     try:
-        days, source = fetch_contributions(args.username, token)
+        days, source = fetch_contributions(args.username, token, require_token=args.require_token)
     except Exception as exc:
         print(f"[error] Failed to fetch contributions for '{args.username}': {exc}", file=sys.stderr)
         if args.output.exists():
             print(f"[info] Preserving existing SVG at {args.output}", file=sys.stderr)
         return 1
 
-    if not days or len(days) < 300:
-        print(f"[error] Insufficient contribution data returned ({len(days)} days); preserving {args.output}", file=sys.stderr)
+    if len(days) != 365:
+        print(f"[error] Expected 365 contribution days, got {len(days)}; preserving {args.output}", file=sys.stderr)
         return 1
 
     svg, metrics = render_svg(days, args.username)
