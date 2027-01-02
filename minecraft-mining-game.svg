@@ -706,13 +706,13 @@
 <rect x="26" y="96" width="206" height="46" fill="#131924" stroke="#273142" stroke-width="1"/>
 <rect x="26" y="96" width="206" height="2" fill="#55FFFF" opacity="0.75"/>
 <text x="36" y="110" font-family="'Courier New', 'Lucida Console', monospace" font-size="9" font-weight="bold" fill="#9CA3AF">TOTAL CONTRIBUTIONS</text>
-<text x="36" y="130" font-family="'Courier New', 'Lucida Console', monospace" font-size="18" font-weight="bold" fill="#55FFFF">1,259</text>
-<text x="224" y="134" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="8" font-weight="bold" fill="#7D8590">Jan 2 '26 – Jan 1 '27</text>
+<text x="36" y="130" font-family="'Courier New', 'Lucida Console', monospace" font-size="18" font-weight="bold" fill="#55FFFF">1,257</text>
+<text x="224" y="134" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="8" font-weight="bold" fill="#7D8590">Jan 3 '26 – Jan 2 '27</text>
 <rect x="241" y="96" width="206" height="46" fill="#131924" stroke="#273142" stroke-width="1"/>
 <rect x="241" y="96" width="206" height="2" fill="#00FF7F" opacity="0.75"/>
 <text x="251" y="110" font-family="'Courier New', 'Lucida Console', monospace" font-size="9" font-weight="bold" fill="#9CA3AF">ACTIVE DAYS</text>
-<text x="251" y="130" font-family="'Courier New', 'Lucida Console', monospace" font-size="18" font-weight="bold" fill="#00FF7F">258</text>
-<text x="439" y="134" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="8" font-weight="bold" fill="#7D8590">258/365 days (71%)</text>
+<text x="251" y="130" font-family="'Courier New', 'Lucida Console', monospace" font-size="18" font-weight="bold" fill="#00FF7F">257</text>
+<text x="439" y="134" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="8" font-weight="bold" fill="#7D8590">257/365 days (70%)</text>
 <rect x="456" y="96" width="206" height="46" fill="#131924" stroke="#273142" stroke-width="1"/>
 <rect x="456" y="96" width="206" height="2" fill="#FFD700" opacity="0.75"/>
 <text x="466" y="110" font-family="'Courier New', 'Lucida Console', monospace" font-size="9" font-weight="bold" fill="#9CA3AF">CURRENT STREAK</text>
@@ -731,7 +731,7 @@
 <rect x="26" y="149" width="171" height="28" fill="#131924" stroke="#273142" stroke-width="1"/>
 <use href="#blk-coal" x="33" y="155"/>
 <text x="56" y="167" font-family="'Courier New', 'Lucida Console', monospace" font-size="11" font-weight="bold" fill="#A3A3A3">COAL</text>
-<text x="187" y="168" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FFFFFF">211</text>
+<text x="187" y="168" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="14" font-weight="bold" fill="#FFFFFF">210</text>
 <rect x="205" y="149" width="171" height="28" fill="#131924" stroke="#273142" stroke-width="1"/>
 <use href="#blk-iron" x="212" y="155"/>
 <text x="235" y="167" font-family="'Courier New', 'Lucida Console', monospace" font-size="11" font-weight="bold" fill="#D8B5A0">IRON</text>
@@ -756,11 +756,11 @@
 <rect x="34" y="191" width="84" height="22" fill="#172A12" stroke="#80FF00" stroke-width="2"/>
 <text x="76" y="206" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="12" font-weight="bold" fill="#80FF00">LVL 12</text>
 <text x="128" y="195" font-family="'Courier New', 'Lucida Console', monospace" font-size="9" font-weight="bold" fill="#9CA3AF">CUSTOM GAMIFICATION XP  (1 contrib = 10 XP  |  1,000 XP = 1 Lv)</text>
-<text x="1084" y="195" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="9.5" font-weight="bold" fill="#B8FF59">12,590 XP  •  590/1,000 XP to LVL 13</text>
+<text x="1084" y="195" text-anchor="end" font-family="'Courier New', 'Lucida Console', monospace" font-size="9.5" font-weight="bold" fill="#B8FF59">12,570 XP  •  570/1,000 XP to LVL 13</text>
 <rect x="128" y="199" width="956" height="14" rx="2" fill="#0A1109" stroke="#2E4A22" stroke-width="1"/>
-<rect x="128" y="199" width="564" height="14" rx="2" fill="url(#xpGrad)"/>
+<rect x="128" y="199" width="545" height="14" rx="2" fill="url(#xpGrad)"/>
 <g clip-path="url(#xpClip)">
-<rect x="48" y="199" width="80" height="14" fill="url(#xpSweep)"><animate attributeName="x" values="48;712;712" keyTimes="0;0.55;1" dur="3.6s" repeatCount="indefinite"/></rect>
+<rect x="48" y="199" width="80" height="14" fill="url(#xpSweep)"><animate attributeName="x" values="48;693;693" keyTimes="0;0.55;1" dur="3.6s" repeatCount="indefinite"/></rect>
 </g>
 <rect x="176" y="200" width="2" height="12" fill="#0A1109" opacity="0.55"/>
 <rect x="224" y="200" width="2" height="12" fill="#0A1109" opacity="0.55"/>
@@ -1072,7 +1072,6 @@
 <text x="816" y="266" font-family="'Courier New', 'Lucida Console', monospace" font-size="10" font-weight="bold" fill="#D0D7DE">Oct</text>
 <text x="888" y="266" font-family="'Courier New', 'Lucida Console', monospace" font-size="10" font-weight="bold" fill="#D0D7DE">Nov</text>
 <text x="978" y="266" font-family="'Courier New', 'Lucida Console', monospace" font-size="10" font-weight="bold" fill="#D0D7DE">Dec</text>
-<use href="#blk-coal" x="96" y="368"/>
 <use href="#blk-coal" x="96" y="386"/>
 <use href="#blk-coal" x="114" y="278"/>
 <use href="#blk-coal" x="114" y="296"/>
@@ -1449,6 +1448,7 @@
 <use href="#blk-emerald" x="1032" y="350"/>
 <use href="#ov-emerald" x="1032" y="350" opacity="0.35"><animate attributeName="opacity" values="0.15;0.9;0.15" dur="2.4s" begin="0.00s" repeatCount="indefinite"/></use>
 <use href="#blk-gold" x="1032" y="368"/>
+<use href="#blk-stone" x="1032" y="386"/>
 <rect x="96" y="408" width="948" height="26" fill="#0B0F17" opacity="0.88" stroke="#273142" stroke-width="1"/>
 <use href="#blk-stone" x="124" y="413"/>
 <text x="146" y="425" font-family="'Courier New', 'Lucida Console', monospace" font-size="10" font-weight="bold" fill="#9CA3AF">Stone <tspan fill="#9CA3AF">0</tspan></text>
@@ -1545,7 +1545,7 @@
 <g shape-rendering="crispEdges">
 <rect x="16" y="540" width="1088" height="104" fill="#0B0F17" stroke="#2D3748" stroke-width="2"/>
 <rect x="18" y="542" width="1084" height="2" fill="#FFD700" opacity="0.65"/>
-<text x="28" y="560" font-family="'Courier New', 'Lucida Console', monospace" font-size="11" font-weight="bold" fill="#FFD700">ACHIEVEMENTS  •  365-DAY PERIOD (2026-01-02 → 2027-01-01)  •  <tspan fill="#80FF00">9/11 UNLOCKED</tspan></text>
+<text x="28" y="560" font-family="'Courier New', 'Lucida Console', monospace" font-size="11" font-weight="bold" fill="#FFD700">ACHIEVEMENTS  •  365-DAY PERIOD (2026-01-03 → 2027-01-02)  •  <tspan fill="#80FF00">9/11 UNLOCKED</tspan></text>
 <rect x="814" y="546" width="278" height="20" fill="#18221A" stroke="#80FF00" stroke-width="1"/>
 <text x="953" y="560" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="9.5" font-weight="bold" fill="#80FF00" opacity="1"><animate attributeName="opacity" dur="27.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1111;1" values="1;0;0"/>★ UNLOCKED: Getting Started</text>
 <text x="953" y="560" text-anchor="middle" font-family="'Courier New', 'Lucida Console', monospace" font-size="9.5" font-weight="bold" fill="#80FF00" opacity="0"><animate attributeName="opacity" dur="27.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1111;0.2222;1" values="0;1;0;0"/>★ UNLOCKED: Coal Collector</text>
